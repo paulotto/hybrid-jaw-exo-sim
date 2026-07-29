@@ -1,0 +1,782 @@
+{
+  "recording": {
+    "path": "/home/paul/MEGA/Uni/Promotion/workspace/exoforge/data/jaw/sim_recording/simulation_recording_jaw_exo_17_4_MPa_0_46.npz",
+    "sim_duration_s": 21.409999999358636,
+    "sim_start_time_s": 0.0,
+    "sim_end_time_s": 21.409999999358636,
+    "num_frames": 21410,
+    "record_interval": 100,
+    "recording_timestep_s": 0.001,
+    "wall_clock_duration_s": 48895.36058138301,
+    "realtime_factor": 0.0004378738543859012
+  },
+  "eval_duration_s": 54.26540660858154,
+  "metadata": {
+    "format_version": 2,
+    "model": {
+      "timestep": 1e-05,
+      "nq": 1586,
+      "nv": 1586,
+      "nu": 28,
+      "nbody": 540,
+      "ngeom": 129,
+      "nsite": 68,
+      "njnt": 1586,
+      "ntendon": 32,
+      "nflex": 1,
+      "gravity": [
+        0.0,
+        0.0,
+        -9.81
+      ],
+      "integrator": 2,
+      "flex_materials": {
+        "jaw_exo_mask_flexcomp": {
+          "flex_id": 0,
+          "dim": 2,
+          "radius": 0.001,
+          "n_vertices": 616,
+          "n_elements": 1072,
+          "n_edges": 1688,
+          "rigid": false,
+          "centered": false,
+          "contact": {
+            "contype": 8,
+            "conaffinity": 7,
+            "condim": 3,
+            "priority": 2,
+            "friction": [
+              0.5,
+              0.005,
+              0.0001
+            ],
+            "solref": [
+              0.002,
+              1.5
+            ],
+            "solimp": [
+              0.9,
+              0.999,
+              0.001,
+              0.1,
+              6.0
+            ],
+            "margin": 0.0,
+            "gap": 0.0,
+            "selfcollide": 4,
+            "internal": false
+          },
+          "material_type": "elasticity_fem",
+          "damping": 1e-05,
+          "elasticity": {
+            "note": "Elasticity params require XML parsing. Pass xml_path to extract young, poisson, thickness."
+          }
+        }
+      }
+    },
+    "actuator": {
+      "num_actuators": 4,
+      "actuator_names": [
+        "motor_close_left",
+        "motor_close_right",
+        "motor_open_left",
+        "motor_open_right"
+      ],
+      "actuator_ids": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "tracking_site": "_incisal_point"
+    },
+    "tracker": {
+      "interpolation_kind": "linear",
+      "loop_trajectory": false,
+      "record_history": true,
+      "history_downsample": 1,
+      "pid_config": {
+        "kp": 500.0,
+        "ki": 70.0,
+        "kd": 20.0,
+        "anti_windup_limit": null,
+        "anti_windup_limit_effective": 0.014285714285714285,
+        "derivative_filter_tau": 0.01,
+        "error_deadband": 0.0,
+        "output_limits": [
+          0.0,
+          1.0
+        ],
+        "invert_error": true
+      }
+    },
+    "recording": {
+      "components": [
+        "time",
+        "qpos",
+        "qvel",
+        "qacc",
+        "ctrl",
+        "act",
+        "site_xpos",
+        "flexvert_xpos",
+        "contacts_per_vertex",
+        "actuator_force",
+        "actuator_velocity",
+        "qfrc_actuator",
+        "qfrc_bias",
+        "xfrc_applied",
+        "sensordata",
+        "ncon",
+        "nefc",
+        "efc_force",
+        "efc_pos",
+        "full_contacts",
+        "xpos",
+        "xquat",
+        "xmat",
+        "xipos",
+        "ximat",
+        "xanchor",
+        "xaxis",
+        "geom_xpos",
+        "geom_xmat",
+        "site_xmat",
+        "cam_xpos",
+        "cam_xmat",
+        "light_xpos",
+        "light_xdir",
+        "subtree_com",
+        "ten_length",
+        "ten_wrapadr",
+        "ten_wrapnum",
+        "wrap_xpos"
+      ],
+      "buffer_size": 100,
+      "precision": "float32",
+      "record_tracking_data": true
+    },
+    "reference": {
+      "num_frames": 4283,
+      "num_actuators": 4,
+      "duration": 21.41,
+      "sample_rate": 200.0,
+      "actuator_names": [
+        "motor_close_left",
+        "motor_close_right",
+        "motor_open_left",
+        "motor_open_right"
+      ],
+      "actuator_ids": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "metadata": {
+        "ik_failure_strategy": "use_best",
+        "ik_max_iterations": 1000,
+        "ik_tolerance": 0.0001,
+        "n_ik_converged": 3546,
+        "n_ik_failed": 737
+      }
+    },
+    "model_path": "/home/paul/workspace/exoforge/src/exoforge_description/mjcf/exoskeleton/jaw/biorob_2026/jaw_exo_model_rigid_skin_sep_compiled_17_4_MPa_0_46.xml",
+    "precision": "float32",
+    "timestep": 0.001,
+    "uniform_time": true,
+    "simulation": {
+      "start_time_s": 0.0,
+      "end_time_s": 21.409999999358636,
+      "duration_s": 21.409999999358636,
+      "num_frames": 21410,
+      "record_interval": 100,
+      "recording_timestep_s": 0.001,
+      "wall_clock_duration_s": 48895.36058138301,
+      "realtime_factor": 0.0004378738543859012
+    },
+    "has_tracking_data": true,
+    "metric_config": {
+      "deformation": {
+        "flex_name": "jaw_exo_mask_flexcomp",
+        "length_unit": "MILLIMETERS"
+      },
+      "stress": {
+        "youngs_modulus_pa": 17400000.0,
+        "poisson_ratio": 0.46,
+        "unit": "KILOPASCAL"
+      },
+      "strain": {
+        "unit": "PERCENT"
+      },
+      "energy": {
+        "youngs_modulus_pa": 17400000.0,
+        "unit": "JOULES"
+      },
+      "rom": {
+        "site_filter": "SiteFilter(names=['_incisal_point'], prefixes=[])",
+        "joint_filter": null,
+        "compute_theoretical": true,
+        "theoretical_samples": 1000,
+        "length_unit": "MILLIMETERS"
+      },
+      "tracking_error": {
+        "site_filter": "SiteFilter(names=['_incisal_point'], prefixes=[])",
+        "length_unit": "MILLIMETERS"
+      },
+      "ik_achievable_tracking_error": {
+        "site_filter": "SiteFilter(names=['_incisal_point'], prefixes=[])",
+        "length_unit": "MILLIMETERS",
+        "ik_damping_override": null,
+        "fk_model_path": "/home/paul/MEGA/Uni/Promotion/workspace/exoforge/src/exoforge_description/mjcf/exoskeleton/jaw/jaw_exo_model_rigid_skin_sep_compiled_wo_flex.xml"
+      },
+      "actuator_force": {
+        "selected_actuators": [
+          [
+            "motor_close_left",
+            "motor_close_right"
+          ],
+          [
+            "motor_open_left",
+            "motor_open_right"
+          ],
+          [
+            "motor_close_left",
+            "motor_close_right",
+            "motor_open_left",
+            "motor_open_right"
+          ],
+          [
+            "_posterior_temporalis_left",
+            "_posterior_temporalis_right",
+            "_medial_temporalis_left",
+            "_medial_temporalis_right",
+            "_anterior_temporalis_left",
+            "_anterior_temporalis_right",
+            "_medial_pterygoid_left",
+            "_medial_pterygoid_right",
+            "_superior_lateral_pterygoid_left",
+            "_superior_lateral_pterygoid_right",
+            "_inferior_lateral_pterygoid_left",
+            "_inferior_lateral_pterygoid_right",
+            "_superficial_masseter_left",
+            "_superficial_masseter_right",
+            "_deep_masseter_left",
+            "_deep_masseter_right",
+            "_geniohyoid_left",
+            "_geniohyoid_right",
+            "_anterior_digastric_left",
+            "_anterior_digastric_right",
+            "_posterior_mylohyoid_left",
+            "_posterior_mylohyoid_right",
+            "_anterior_mylohyoid_left",
+            "_anterior_mylohyoid_right"
+          ]
+        ]
+      }
+    }
+  },
+  "metrics": {
+    "tracking_error": {
+      "name": "tracking_error",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_error_mm": 27.359033712439484,
+          "mean_error_mm": 8.183955375108695,
+          "std_error_mm": 6.688572336587111,
+          "p95_error_mm": 24.97450737094489,
+          "p99_error_mm": 26.55030623521462
+        },
+        "units": "mm",
+        "description": "Site position tracking error"
+      }
+    },
+    "ik_achievable_tracking_error": {
+      "name": "ik_achievable_tracking_error",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_error_mm": 13.240923543033263,
+          "mean_error_mm": 6.1772647191161045,
+          "std_error_mm": 3.027559044922549,
+          "p95_error_mm": 10.821844486866095,
+          "p99_error_mm": 12.862281688804444,
+          "kinematic_max_error_mm": 23.562933109297592,
+          "kinematic_mean_error_mm": 2.599954672914711
+        },
+        "units": "mm",
+        "description": "Tracking error vs IK-achievable trajectory"
+      }
+    },
+    "actuator_force": {
+      "name": "actuator_force",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_force_N": 75.0,
+          "mean_force_N": 5.065248012542725,
+          "std_force_N": 16.986391067504883,
+          "p95_force_N": 57.80181121826172,
+          "p99_force_N": 75.0,
+          "per_actuator_max": {
+            "_posterior_temporalis_left": 0.0,
+            "_posterior_temporalis_right": 0.0,
+            "_medial_temporalis_left": 0.0,
+            "_medial_temporalis_right": 0.0,
+            "_anterior_temporalis_left": 0.0,
+            "_anterior_temporalis_right": 0.0,
+            "_medial_pterygoid_left": 0.0,
+            "_medial_pterygoid_right": 0.0,
+            "_superior_lateral_pterygoid_left": 0.0,
+            "_superior_lateral_pterygoid_right": 0.0,
+            "_inferior_lateral_pterygoid_left": 0.0,
+            "_inferior_lateral_pterygoid_right": 0.0,
+            "_superficial_masseter_left": 0.0,
+            "_superficial_masseter_right": 0.0,
+            "_deep_masseter_left": 0.0,
+            "_deep_masseter_right": 0.0,
+            "_geniohyoid_left": 0.0,
+            "_geniohyoid_right": 0.0,
+            "_anterior_digastric_left": 0.0,
+            "_anterior_digastric_right": 0.0,
+            "_posterior_mylohyoid_left": 0.0,
+            "_posterior_mylohyoid_right": 0.0,
+            "_anterior_mylohyoid_left": 0.0,
+            "_anterior_mylohyoid_right": 0.0,
+            "motor_close_left": 75.0,
+            "motor_close_right": 75.0,
+            "motor_open_left": 75.0,
+            "motor_open_right": 75.0
+          }
+        },
+        "units": "N",
+        "description": "Actuator force requirements"
+      }
+    },
+    "actuator_force_selected_0": {
+      "name": "actuator_force_selected_0",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_force_N": 75.0,
+          "mean_force_N": 44.3720588684082,
+          "std_force_N": 32.24826431274414,
+          "p95_force_N": 75.0,
+          "p99_force_N": 75.0,
+          "per_actuator_max": {
+            "motor_close_left": 75.0,
+            "motor_close_right": 75.0
+          }
+        },
+        "units": "N",
+        "description": "Actuator force requirements"
+      }
+    },
+    "actuator_force_selected_1": {
+      "name": "actuator_force_selected_1",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_force_N": 75.0,
+          "mean_force_N": 26.541418075561523,
+          "std_force_N": 26.180932998657227,
+          "p95_force_N": 75.0,
+          "p99_force_N": 75.0,
+          "per_actuator_max": {
+            "motor_open_left": 75.0,
+            "motor_open_right": 75.0
+          }
+        },
+        "units": "N",
+        "description": "Actuator force requirements"
+      }
+    },
+    "actuator_force_selected_2": {
+      "name": "actuator_force_selected_2",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_force_N": 75.0,
+          "mean_force_N": 35.45673751831055,
+          "std_force_N": 30.69493293762207,
+          "p95_force_N": 75.0,
+          "p99_force_N": 75.0,
+          "per_actuator_max": {
+            "motor_close_left": 75.0,
+            "motor_close_right": 75.0,
+            "motor_open_left": 75.0,
+            "motor_open_right": 75.0
+          }
+        },
+        "units": "N",
+        "description": "Actuator force requirements"
+      }
+    },
+    "actuator_force_selected_3": {
+      "name": "actuator_force_selected_3",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_force_N": 0.0,
+          "mean_force_N": 0.0,
+          "std_force_N": 0.0,
+          "p95_force_N": 0.0,
+          "p99_force_N": 0.0,
+          "per_actuator_max": {
+            "_posterior_temporalis_left": 0.0,
+            "_posterior_temporalis_right": 0.0,
+            "_medial_temporalis_left": 0.0,
+            "_medial_temporalis_right": 0.0,
+            "_anterior_temporalis_left": 0.0,
+            "_anterior_temporalis_right": 0.0,
+            "_medial_pterygoid_left": 0.0,
+            "_medial_pterygoid_right": 0.0,
+            "_superior_lateral_pterygoid_left": 0.0,
+            "_superior_lateral_pterygoid_right": 0.0,
+            "_inferior_lateral_pterygoid_left": 0.0,
+            "_inferior_lateral_pterygoid_right": 0.0,
+            "_superficial_masseter_left": 0.0,
+            "_superficial_masseter_right": 0.0,
+            "_deep_masseter_left": 0.0,
+            "_deep_masseter_right": 0.0,
+            "_geniohyoid_left": 0.0,
+            "_geniohyoid_right": 0.0,
+            "_anterior_digastric_left": 0.0,
+            "_anterior_digastric_right": 0.0,
+            "_posterior_mylohyoid_left": 0.0,
+            "_posterior_mylohyoid_right": 0.0,
+            "_anterior_mylohyoid_left": 0.0,
+            "_anterior_mylohyoid_right": 0.0
+          }
+        },
+        "units": "N",
+        "description": "Actuator force requirements"
+      }
+    },
+    "contact_force": {
+      "name": "contact_force",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "num_contacts": 19476795,
+          "max_normal_force": 171.35299682617188,
+          "mean_normal_force": 1.4354575872421265,
+          "std_normal_force": 10.561306953430176,
+          "p95_normal_force": 1.1139968633651733,
+          "p99_normal_force": 61.44105529785156,
+          "max_friction_force": 60.73780822753906,
+          "mean_friction_force": 0.012795960530638695,
+          "std_friction_force": 0.08072546869516373,
+          "p95_friction_force": 0.04964108765125275,
+          "p99_friction_force": 0.20321780443191528,
+          "mean_contacts_per_frame": 909.7055114432508,
+          "max_contacts_per_frame": 1294,
+          "mean_total_normal_per_frame": 1305.8437305121222,
+          "max_total_normal_per_frame": 1457.9110413976305,
+          "mean_total_friction_per_frame": 11.640566251524696,
+          "max_total_friction_per_frame": 447.38278033525603
+        },
+        "units": "N",
+        "description": "Contact forces between specified sources"
+      }
+    },
+    "pressure_distribution": {
+      "name": "pressure_distribution",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "region_pressures": {
+            "chin": 0.0,
+            "left_cheek": 0.0,
+            "right_cheek": 0.0,
+            "neck": 0.0,
+            "other": 161963553.32879224
+          },
+          "region_forces": {
+            "chin": 0.0,
+            "left_cheek": 0.0,
+            "right_cheek": 0.0,
+            "neck": 0.0,
+            "other": 0.0
+          },
+          "region_contact_counts": {
+            "chin": 0,
+            "left_cheek": 0,
+            "right_cheek": 0,
+            "neck": 0,
+            "other": 19475757
+          },
+          "max_element_pressure": 324902.2767452967,
+          "mean_element_pressure": 12015.784895161432,
+          "p95_element_pressure": 69504.63413836391,
+          "p99_element_pressure": 105340.53122927337,
+          "uniformity_index": 2.3223088427399667,
+          "n_active_elements": 985,
+          "total_elements": 1072,
+          "total_contacts_on_flex": 19475757,
+          "total_area": 0.018451301380991936,
+          "aggregate_pressure_mean": 6358.367736322914,
+          "aggregate_pressure_max": 9047.457370290049,
+          "aggregate_pressure_p95": 8233.461987022569,
+          "aggregate_pressure_p99": 8904.05374108757
+        },
+        "units": "Pa",
+        "description": "Spatial distribution of contact pressure"
+      }
+    },
+    "comfort_score": {
+      "name": "comfort_score",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "score": 20.0,
+          "force_score": 0.0,
+          "pressure_score": 0.0,
+          "uniformity_score": 100.0
+        },
+        "units": "score",
+        "description": "Composite comfort score (0-100, higher=better)"
+      }
+    },
+    "edge_strain": {
+      "name": "edge_strain",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_strain_%": 19.84229763944668,
+          "min_strain_%": -26.44619576214057,
+          "mean_abs_strain_%": 2.4387220888987726,
+          "std_strain_%": 3.321610890790957,
+          "p95_abs_strain_%": 6.487873167415802,
+          "p99_abs_strain_%": 10.765416102563394
+        },
+        "units": "%",
+        "description": "Strain along mesh edges"
+      }
+    },
+    "edge_stress": {
+      "name": "edge_stress",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_stress_kPa": 3452.5597892637225,
+          "min_stress_kPa": -4601.638062612459,
+          "mean_abs_stress_kPa": 424.33764346838547,
+          "std_stress_kPa": 577.9602949976261,
+          "p95_abs_stress_kPa": 1128.8899311303494,
+          "p99_abs_stress_kPa": 1873.1824018460306
+        },
+        "units": "kPa",
+        "description": "Stress along mesh edges"
+      }
+    },
+    "element_strain": {
+      "name": "element_strain",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_von_mises_%": 223.56707409720588,
+          "mean_von_mises_%": 11.493511069660947,
+          "std_von_mises_%": 15.114556253676975,
+          "p95_von_mises_%": 39.19155359635059,
+          "p99_von_mises_%": 73.89661015140351
+        },
+        "units": "%",
+        "description": "Element-wise von Mises equivalent strain"
+      }
+    },
+    "element_stress": {
+      "name": "element_stress",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "max_von_mises_kPa": 38900.67089291382,
+          "mean_von_mises_kPa": 1999.870926121005,
+          "std_von_mises_kPa": 2629.9327881397935,
+          "p95_von_mises_kPa": 6819.330325765002,
+          "p99_von_mises_kPa": 12858.010166344211
+        },
+        "units": "kPa",
+        "description": "Element-wise von Mises equivalent stress"
+      }
+    },
+    "deformation_energy": {
+      "name": "deformation_energy",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "total_energy_J": 2120.4411883344073,
+          "mean_energy_density_Jpm3": 114927.69313632429,
+          "max_energy_density_Jpm3": 43484545.85973542
+        },
+        "units": "J",
+        "description": "Elastic deformation energy estimate"
+      }
+    },
+    "simulation_stability": {
+      "name": "simulation_stability",
+      "num_frames": 1,
+      "aggregated": {
+        "values": {
+          "is_stable": false,
+          "max_velocity": 9.955400466918945,
+          "max_acceleration": 10471.732421875,
+          "energy_ratio": 1.0,
+          "velocity_stable": true,
+          "acceleration_stable": false,
+          "energy_stable": true,
+          "n_warnings": 0
+        },
+        "units": "mixed",
+        "description": "Simulation stability indicators"
+      }
+    }
+  },
+  "evaluation_config": {
+    "recording_path": "/home/paul/MEGA/Uni/Promotion/workspace/exoforge/data/jaw/sim_recording/simulation_recording_jaw_exo_17_4_MPa_0_46.npz",
+    "metrics": [
+      {
+        "name": "tracking_error",
+        "params": {
+          "length_unit": "MILLIMETERS",
+          "site_filter": {
+            "names": [
+              "_incisal_point"
+            ],
+            "prefixes": []
+          }
+        }
+      },
+      {
+        "name": "ik_achievable_tracking_error",
+        "params": {
+          "length_unit": "MILLIMETERS",
+          "site_filter": {
+            "names": [
+              "_incisal_point"
+            ],
+            "prefixes": []
+          },
+          "fk_model_path": "/home/paul/MEGA/Uni/Promotion/workspace/exoforge/src/exoforge_description/mjcf/exoskeleton/jaw/jaw_exo_model_rigid_skin_sep_compiled_wo_flex.xml",
+          "reference_path": "/home/paul/MEGA/Uni/Promotion/workspace/exoforge/data/jaw/jaw_exo_ref_sub_skip_y_hinge_18_deg_ik_best.h5"
+        }
+      },
+      {
+        "name": "actuator_force",
+        "params": {
+          "selected_actuators": [
+            [
+              "motor_close_left",
+              "motor_close_right"
+            ],
+            [
+              "motor_open_left",
+              "motor_open_right"
+            ],
+            [
+              "motor_close_left",
+              "motor_close_right",
+              "motor_open_left",
+              "motor_open_right"
+            ],
+            [
+              "_posterior_temporalis_left",
+              "_posterior_temporalis_right",
+              "_medial_temporalis_left",
+              "_medial_temporalis_right",
+              "_anterior_temporalis_left",
+              "_anterior_temporalis_right",
+              "_medial_pterygoid_left",
+              "_medial_pterygoid_right",
+              "_superior_lateral_pterygoid_left",
+              "_superior_lateral_pterygoid_right",
+              "_inferior_lateral_pterygoid_left",
+              "_inferior_lateral_pterygoid_right",
+              "_superficial_masseter_left",
+              "_superficial_masseter_right",
+              "_deep_masseter_left",
+              "_deep_masseter_right",
+              "_geniohyoid_left",
+              "_geniohyoid_right",
+              "_anterior_digastric_left",
+              "_anterior_digastric_right",
+              "_posterior_mylohyoid_left",
+              "_posterior_mylohyoid_right",
+              "_anterior_mylohyoid_left",
+              "_anterior_mylohyoid_right"
+            ]
+          ]
+        }
+      },
+      {
+        "name": "contact_force",
+        "params": {
+          "flex_name": "jaw_exo_mask_flexcomp",
+          "visualization_mode": "cells"
+        }
+      },
+      {
+        "name": "pressure_distribution",
+        "params": {
+          "flex_name": "jaw_exo_mask_flexcomp",
+          "visualization_mode": "cells",
+          "force_percentile_cap": 95.0
+        }
+      },
+      {
+        "name": "comfort_score",
+        "params": {}
+      },
+      {
+        "name": "edge_strain",
+        "params": {
+          "flex_name": "jaw_exo_mask_flexcomp",
+          "strain_unit": "PERCENT"
+        }
+      },
+      {
+        "name": "edge_stress",
+        "params": {
+          "flex_name": "jaw_exo_mask_flexcomp",
+          "youngs_modulus": 17400000.0,
+          "stress_unit": "KILOPASCAL"
+        }
+      },
+      {
+        "name": "element_strain",
+        "params": {
+          "flex_name": "jaw_exo_mask_flexcomp",
+          "strain_unit": "PERCENT",
+          "poisson_ratio": 0.46
+        }
+      },
+      {
+        "name": "element_stress",
+        "params": {
+          "flex_name": "jaw_exo_mask_flexcomp",
+          "youngs_modulus": 17400000.0,
+          "poisson_ratio": 0.46,
+          "stress_unit": "KILOPASCAL"
+        }
+      },
+      {
+        "name": "deformation_energy",
+        "params": {
+          "flex_name": "jaw_exo_mask_flexcomp",
+          "youngs_modulus": 17400000.0,
+          "energy_unit": "JOULES"
+        }
+      },
+      {
+        "name": "simulation_stability",
+        "params": {}
+      }
+    ],
+    "output_path": "/home/paul/MEGA/Uni/Promotion/workspace/exoforge/data/jaw/evaluation_results/evaluation_results_jaw_exo_17_4_MPa_0_46.json",
+    "downsample": 1,
+    "start_frame": 0,
+    "end_frame": null,
+    "model_path": "/home/paul/MEGA/Uni/Promotion/workspace/exoforge/src/exoforge_description/mjcf/exoskeleton/jaw/biorob_2026/jaw_exo_model_rigid_skin_sep_compiled_17_4_MPa_0_46.xml"
+  }
+}
