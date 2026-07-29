@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hybrid-jaw-exo-sim"
+version = "0.1.0"
+description = "Hybrid rigid-soft jaw exoskeleton simulation (MuJoCo) — BioRob 2026"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Paul-Otto Müller", email = "muellerpaulotto@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.20.0",
+  "mujoco==3.4.0",
+  "pyvista>=0.40.0",
+  "pandas>=1.5.0",
+  "scipy>=1.10.0",
+  "pyyaml>=6.0",
+  "h5py>=3.0",
+  "imageio>=2.0",
+]
+
+[project.optional-dependencies]
+playback = ["qtpy", "PyQt5"]
+dev = ["pytest", "pytest-cov", "pytest-timeout"]
+jts = ["jaw-tracking-system"]
+all = ["hybrid-jaw-exo-sim[playback,dev,jts]"]
+test = ["hybrid-jaw-exo-sim[dev,playback]", "pytest-qt", "imageio[ffmpeg]"]
+
+[project.scripts]
+exoforge-evaluate = "exoforge_evaluation.core.pose_evaluator:main"
+exoforge-validate-reproduction = "exoforge_evaluation.scripts.validate_trajectory_reproduction:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["exoforge_control*", "exoforge_evaluation*"]
+
+[tool.pytest.ini_options]
+testpaths = ["src/exoforge_evaluation/test"]
+pythonpath = ["src"]
+markers = [
+  "slow: long-running simulation / integration tests (deselect with -m \"not slow\")",
+]
+
+[tool.ruff]
+line-length = 88
+src = ["src"]
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["I"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+force-wrap-aliases = true
+known-first-party = ["exoforge_control", "exoforge_evaluation"]
+
+[tool.ruff.format]
+quote-style = "double"

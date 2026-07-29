@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: "Hybrid Rigid-Soft Jaw Exoskeleton Simulation"
+message: "If you use this software, please cite it and the related BioRob 2026 paper."
+type: software
+authors:
+  - family-names: "Müller"
+    given-names: "Paul-Otto"
+    email: "pmueller@sim.tu-darmstadt.de"
+    affiliation: "Technical University of Darmstadt"
+  - family-names: "von Stryk"
+    given-names: "Oskar"
+    email: "stryk@sim.tu-darmstadt.de"
+    affiliation: "Technical University of Darmstadt"
+repository-code: "https://github.com/paulotto/hybrid-jaw-exo-sim"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-07-29"
+keywords:
+  - mujoco
+  - exoskeleton
+  - jaw
+  - soft-robotics
+  - biomechanics
+  - simulation
+preferred-citation:
+  type: article
+  title: "Design and Modeling of a Novel Active Hybrid Exoskeleton for Jaw Motion Assistance"
+  authors:
+    - family-names: "Müller"
+      given-names: "Paul-Otto"
+    - family-names: "von Stryk"
+      given-names: "Oskar"
+  year: 2026
+  journal: "IEEE RAS/EMBS 11th International Conference on Biomedical Robotics and Biomechatronics (BioRob)"
+  doi: "10.26083/tuda-7809"
