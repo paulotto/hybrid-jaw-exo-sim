@@ -16,7 +16,7 @@ Version: 0.1.0 | License: Apache-2.0
 ---
 
 <p align="center">
-  <video src="https://github.com/user-attachments/assets/5dcbaf42-6bec-4879-a4ab-13c70d48b7ad" controls autoplay loop muted playsinline width="100%">
+  <video src="https://github.com/user-attachments/assets/5dcbaf42-6bec-4879-a4ab-13c70d48b7ad" autoplay loop muted playsinline width="100%">
     Your browser does not support the video tag. <a href=".resources/jaw_exo_17_4_MPa_0_46_all_act_white.mp4">Download the demo</a>.
   </video>
   <br />
