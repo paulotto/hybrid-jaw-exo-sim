@@ -1,0 +1,586 @@
+# Copyright 2026 Paul-Otto Müller
+# SPDX-License-Identifier: Apache-2.0
+# =============================================================================
+# Playback Simulation Configuration Example
+# =============================================================================
+#
+# This file demonstrates all available configuration options for the
+# playback_simulation.py CLI. All sections and values shown are defaults
+# unless otherwise noted.
+#
+# Usage:
+#   python playback_simulation.py recording.npz model.xml --config this_file.yaml
+#
+# Features:
+#   - Environment variable substitution: ${VAR} or ${VAR:-default}
+#   - Relative paths resolve against repo root (HYBRID_JAW_EXO_SIM_ROOT)
+#   - Config inheritance via 'extends' field
+#   - CLI arguments override config file settings
+#
+# =============================================================================
+
+# Optional: Inherit settings from another config file (relative path)
+# extends: base_config.yaml
+
+# =============================================================================
+# Playback Settings
+# =============================================================================
+# Controls interactive playback behavior
+
+playback:
+  # Base playback rate in frames per second
+  base_fps: 30.0
+  
+  # Visualization update rate (metric windows, etc.)
+  viz_fps: 30.0
+  
+  # Loop playback continuously when reaching end
+  loop: false
+  
+  # Fast replay mode: uses mj_kinematics only (no full physics)
+  # Disable if you need full physics recomputation
+  fast_replay: true
+  
+  # Pure visual mode: skips ALL MuJoCo computation by directly assigning
+  # stored visual transforms (xpos, xmat, geom_xpos, etc.)
+  # This is the fastest replay mode but requires recordings with visual components
+  # Set to false if recording doesn't have FULL_REPLAY_COMPONENTS
+  pure_visual: true
+  
+  # Show video-player controller widget (timeline, play/pause, speed control)
+  show_controller: true
+  
+  # Camera name for rendering (null = free camera)
+  # Use model-defined camera names like "front", "side", etc.
+  # For video/screenshot exports: null means use current viewer camera angle
+  # (the view you see when export starts will be used for the entire export)
+  camera: null
+  
+  # Viewer type for interactive playback:
+  #   - "auto": Use fast viewer if pure_visual mode, else passive viewer
+  #   - "fast": Custom GLFW viewer (fastest, for pure_visual mode)
+  #   - "passive": MuJoCo's built-in passive viewer
+  viewer: passive
+  
+  # Scale factor for tendon width visualization
+  # Values > 1.0 make tendons thicker (more visible through soft tissue)
+  # Useful when tendons appear too thin or hidden inside flexcomp meshes
+  tendon_scale: 2.0
+
+# =============================================================================
+# Export Settings
+# =============================================================================
+# Controls video and screenshot export behavior
+
+export:
+  # Output video frames per second
+  fps: 30
+  
+  # Output resolution as [width, height] or "WIDTHxHEIGHT" string
+  # Note: Large resolutions may require significant GPU memory
+  resolution: [1920, 1080]
+  # Alternative format: resolution: "1920x1080"
+  
+  # Playback speed multiplier for export
+  # 2.0 = 2x speed (faster), 0.5 = half speed (slower)
+  speed: 1.0
+  
+  # Layout mode when exporting with multiple views (simulation + metrics)
+  # Options: horizontal, vertical, grid, separate
+  layout: separate
+  
+  # Number of columns for grid layout (null = auto)
+  grid_cols: null
+  
+  # Export every Nth frame (1 = every frame, 10 = every 10th frame)
+  frame_step: 1
+
+# =============================================================================
+# Trajectory Visualization Settings
+# =============================================================================
+# Controls visualization of reference and actual trajectory paths in the viewer.
+# Shows the target path (from recording's target_site_positions) and the
+# actual tracked path (from site_xpos).
+
+trajectory:
+  # Enable trajectory visualization overlay
+  enabled: true
+  
+  # Show reference/target trajectory path (cyan by default)
+  show_reference: true
+  
+  # Show actual/recorded trajectory path (lime green by default)
+  show_actual: true
+  
+  # Show complete actual trajectory statically (all frames, like reference)
+  # When true, shows entire trajectory path at all times (static display)
+  # When false, uses trail_length for sliding window (dynamic trail)
+  show_actual_complete: true
+  
+  # Number of frames to show in actual trajectory trail (sliding window)
+  # Only used when show_actual_complete is false
+  # Higher values show more history but may impact performance
+  trail_length: 100
+  
+  # Level-of-detail subsampling for reference path
+  # Higher values show fewer points but improve performance
+  # 1 = every point, 5 = every 5th point, 10 = every 10th point
+  reference_subsample: 5
+  
+  # Level-of-detail subsampling for actual path when show_actual_complete is true
+  # Higher values show fewer points but improve performance
+  # Only used when show_actual_complete is true
+  actual_subsample: 5
+  
+  # Line width for trajectory paths in pixels (MuJoCo uses pixels for line width)
+  line_width: 2.0
+  
+  # Reference trajectory color as RGBA string (0-1 range, comma-separated)
+  # Cyan with some transparency by default
+  reference_color: "0.0, 0.8, 1.0, 0.5"
+  
+  # Actual trajectory color as RGBA string (0-1 range, comma-separated)
+  # Lime green with high opacity by default
+  actual_color: "0.4, 1.0, 0.2, 0.9"
+  
+  # Radius of current position markers (spheres) in world units
+  marker_size: 0.002
+  
+  # Show sphere markers at current positions on both trajectories
+  show_markers: true
+  
+  # Override tracking site name (null = use from recording metadata)
+  # This is the site whose position is tracked for the "actual" trajectory
+  tracking_site: _incisal_point
+  
+  # Compute IK-achievable reference trajectory instead of raw targets
+  # When true, re-runs IK solver using parameters from recording metadata
+  # to show what the mechanism could actually reach, not what was requested.
+  # Separates kinematic limitations from controller/dynamics errors.
+  # NOTE: May be slow on first load (IK computed for all frames) if reference_path is not set.
+  compute_ik_achievable: true
+  
+  # Path to pre-computed reference trajectory (H5 file with IK-solved positions).
+  # If set, uses the reference trajectory directly instead of re-computing IK.
+  # This is MUCH faster and avoids redundant IK computation.
+  # Set to null to re-compute IK from recording metadata (slower).
+  # Paths below are relative to the repo root (HYBRID_JAW_EXO_SIM_ROOT if set).
+  reference_path: data/jaw/jaw_exo_ref_sub_skip_y_hinge_18_deg_ik_best.h5
+  
+  # Path to a simpler model for IK computations (e.g., without flexcomp)
+  # IK is MUCH faster on rigid models than flex models.
+  # Only used when compute_ik_achievable is true AND reference_path is null.
+  ik_model_path: assets/mjcf/exoskeleton/jaw/jaw_exo_model_rigid_skin_sep_compiled_wo_flex.xml
+  
+  # Path to a simpler model for FK computations (e.g., without flexcomp)
+  # FK is faster on rigid models than flex models.
+  # Only used when compute_ik_achievable is true.
+  fk_model_path: assets/mjcf/exoskeleton/jaw/jaw_exo_model_rigid_skin_sep_compiled_wo_flex.xml
+
+# =============================================================================
+# Metric Visualization Settings
+# =============================================================================
+# Controls metric computation and visualization
+
+metrics:
+  # Name of flexcomp body for deformation metrics
+  # Required for: displacement, edge_strain, edge_stress, element_strain,
+  #               element_stress, deformation_energy
+  flexcomp: jaw_exo_mask_flexcomp
+  
+  # List of metrics to visualize
+  # Available visualizable metrics:
+  #   Deformation (require flexcomp):
+  #     - displacement: Vertex displacement magnitude from reference
+  #     - edge_strain: Strain computed per edge (mapped to vertices)
+  #     - edge_stress: Stress computed per edge (requires material props)
+  #     - element_strain: Strain computed per tetrahedral element
+  #     - element_stress: Stress computed per element (requires material props)
+  #     - deformation_energy: Strain energy density distribution
+  #   Contact/Comfort (model + data only):
+  #     - contact_force: Contact force magnitudes at contact points
+  #     - pressure_distribution: Pressure distribution over contact areas
+  metrics: [displacement, element_stress, element_strain, edge_stress, edge_strain, contact_force, pressure_distribution]
+  
+  # Default colormap for all metrics (matplotlib colormap names)
+  # Can be overridden per-metric with individual cmap settings
+  # Common options: viridis, plasma, inferno, magma, cividis, jet, hot, cool,
+  #                 coolwarm, RdBu, RdYlBu, Spectral, Reds, Blues, Greens, batlow
+  # Add "_r" suffix to invert any colormap (e.g., "viridis_r")
+  colormap: viridis
+
+  # ---------------------------------------------------------------------------
+  # Auto-Clim (Color Limits) Settings
+  # ---------------------------------------------------------------------------
+  # Automatic color limit computation based on data percentiles.
+  # Helps colors "pop" more by clipping outliers.
+
+  # Enable auto-clim computation for metrics without explicit clim
+  # When enabled, pre-scans recording to compute percentile-based limits
+  auto_clim: true
+
+  # Percentile for upper color limit (clips outliers)
+  # 95.0 = use 95th percentile, ignore top 5% of values
+  # 99.0 = use 99th percentile, ignore top 1% of values
+  # Lower values = more aggressive clipping, brighter colors
+  clim_percentile: 95.0
+
+  # Number of frames to sample when computing percentile statistics
+  # Higher = more accurate but slower startup, 100 is usually sufficient
+  clim_sample_frames: 100
+
+  # ---------------------------------------------------------------------------
+  # Window Appearance Settings
+  # ---------------------------------------------------------------------------
+  # Background color for metric windows as RGB tuple (0-1 range)
+  # Can also use color names: "white", "black", "gray", "lightgray", "darkgray"
+  background_color: [1.0, 1.0, 1.0]  #  White
+  # Alternative formats:
+  # background_color: white
+  # background_color: [0.9, 0.9, 0.9]  # Light gray
+  # background_color: [0.0, 0.0, 0.0]  # Black
+
+  # Text color for scalar bar labels and title as RGB tuple (0-1 range)
+  # Use white text on dark backgrounds, black text on light backgrounds
+  # Can also use color names: "white", "black", "gray", "red", "green", "blue"
+  text_color: [0.0, 0.0, 0.0]  # Black
+  # Alternative formats:
+  # text_color: black  # Use with light backgrounds
+  # text_color: [0.0, 0.0, 0.0]  # Black
+
+  # Metric window size in pixels (width, height)
+  window_size: [800, 450]
+  # Alternative format: window_size: "600x500"
+
+  # ---------------------------------------------------------------------------
+  # Wireframe Overlay Settings
+  # ---------------------------------------------------------------------------
+  # Enable wireframe overlay on metric visualizations to show mesh structure
+  wireframe_enabled: true
+  
+  # Wireframe line color (any matplotlib color name or hex)
+  wireframe_color: black
+  
+  # Wireframe transparency (0 = transparent, 1 = opaque)
+  wireframe_opacity: 0.3
+  
+  # Wireframe line width in pixels
+  wireframe_line_width: 1.0
+
+  # ---------------------------------------------------------------------------
+  # Per-Metric Configuration
+  # ---------------------------------------------------------------------------
+  # Each metric can be configured individually. If a metric section is omitted,
+  # default values are used.
+  #
+  # Common visualization parameters available for ALL metrics:
+  #   cmap: Colormap for THIS metric (overrides global colormap)
+  #         Set to null to use the global colormap
+  #         Add "_r" suffix to invert (e.g., "viridis_r")
+  #   cmap_inverted: Invert the colormap (true/false)
+  #         Alternative to "_r" suffix, more explicit
+  #   clim: Fixed color limits [min, max] for THIS metric
+  #         Set to null for auto-scaling based on data range
+  #   clim_mode: How to compute color limits
+  #         "fixed": Use clim values exactly as specified
+  #         "auto": Compute from recording percentile statistics
+  #         "minmax": Use per-frame min/max (can cause flickering)
+  #   clim_percentile: Percentile for auto mode (default: 95.0)
+  #   title: Custom title for the scalar bar legend
+  #          Controls the colorbar title display:
+  #          - null: Default "{metric_name} ({unit})"
+  #          - "": Empty string shows only "({unit})" (unit only, no metric name)
+  #          - "Custom Title": Shows "Custom Title ({unit})" (units auto-appended)
+  #          Example: title: "Surface Stress" -> "Surface Stress (MPa)"
+  #          Example: title: "" -> "(MPa)" (only shows unit)
+
+  # --- Displacement Metric ---
+  displacement:
+    # Output unit: "m" (meters) or "mm" (millimeters)
+    length_unit: mm
+    
+    # Displacement mode:
+    #   - "absolute": Total displacement from rest (includes rigid body motion)
+    #   - "relative": Filters out rigid body motion (Procrustes analysis)
+    mode: absolute
+    
+    # Per-metric visualization (optional, null = use defaults)
+    cmap: null  # Use global colormap
+    clim: null  # Auto-scale based on data
+    title: "displacement"  # Unit only - shows "(mm)" instead of "Displacement (mm)"
+
+  # --- Edge Strain Metric ---
+  edge_strain:
+    # Output unit: "" (dimensionless, e.g., 0.05) or "%" (percent, e.g., 5%)
+    strain_unit: "%"
+    
+    # Visualization mode:
+    #   - "mesh": Vertex-averaged strains (smooth interpolation)
+    #   - "edges": Direct per-edge strains (accurate edge values)
+    visualization_mode: edges
+    
+    # Per-metric visualization (optional)
+    cmap: null
+    clim: [0.0, 11.0]
+    title: "edge strain"  # Unit only - shows "(%)" instead of "Edge Strain (%)"
+
+  # --- Edge Stress Metric ---
+  edge_stress:
+    # Young's modulus in Pascals (default: 5 MPa, typical for silicone)
+    youngs_modulus: 17.4e6
+    
+    # Output unit: "Pa", "kPa", or "MPa"
+    stress_unit: MPa
+    
+    # Visualization mode: "mesh" or "edges"
+    visualization_mode: edges
+    
+    # Mechanical model type for validation warnings:
+    #   - "unknown": No validation
+    #   - "constraint": Edge-based constraints (warning: stress may not be accurate)
+    #   - "continuum": FEM-based continuum elasticity
+    #   - "hybrid": Mixed approach
+    flexcomp_model: continuum
+    
+    # Per-metric visualization (optional)
+    cmap: null
+    clim: [0.0, 1.9]
+    title: "edge stress"  # Unit only - shows "(MPa)" instead of "Edge Stress (MPa)"
+
+  # --- Element Strain Metric ---
+  element_strain:
+    # Poisson's ratio for stress estimation (null = pure strain-based von Mises)
+    # Typical values: 0.3-0.49 for biological tissue
+    poisson_ratio: 0.46
+    
+    # Output unit: "" (dimensionless) or "%" (percent)
+    strain_unit: "%"
+    
+    # Visualization mode:
+    #   - "cells": Per-element values (accurate, shows distinct element colors)
+    #   - "mesh": Vertex-averaged values (smooth interpolation)
+    visualization_mode: cells
+    
+    # Per-metric visualization (optional)
+    cmap: null
+    clim: [0.0, 74.0]
+    title: "von Mises strain"  # Unit only - shows "(%)" instead of "Element Strain (%)"
+
+  # --- Element Stress Metric ---
+  element_stress:
+    # Young's modulus in Pascals
+    youngs_modulus: 17.4e6
+    
+    # Poisson's ratio (required for stress computation)
+    poisson_ratio: 0.46
+    
+    # Output unit: "Pa", "kPa", or "MPa"
+    stress_unit: MPa
+    
+    # Visualization mode: "cells" or "mesh"
+    visualization_mode: cells
+    
+    # Mechanical model type for validation
+    flexcomp_model: continuum
+    
+    # Per-metric visualization (optional)
+    # Example: Use 'coolwarm' colormap with fixed limits 0-100 kPa
+    cmap: null  # e.g., "coolwarm"
+    clim: [0.0, 12.9]  # e.g., [0, 100]
+    title: "von Mises stress"  # Unit only - shows "(MPa)" instead of "Element Stress (MPa)"
+
+  # --- Deformation Energy Metric ---
+  deformation_energy:
+    # Young's modulus in Pascals
+    youngs_modulus: 17.4e6
+    
+    # Output unit: "J" (Joules) or "mJ" (millijoules)
+    energy_unit: mJ
+    
+    # Visualization mode: "cells" or "mesh"
+    visualization_mode: cells
+    
+    # Mechanical model type for validation
+    flexcomp_model: continuum
+    
+    # Per-metric visualization (optional)
+    cmap: null
+    clim: null
+    title: "deformation energy"  # Unit only - shows "(mJ)" instead of "Deformation Energy (mJ)"
+
+  # --- Contact Force Metric ---
+  contact_force:
+    # Visualization mode:
+    #   - "points": Point cloud at contact locations (variable size)
+    #   - "mesh": Interpolated on flex mesh vertices (requires flexcomp)
+    visualization_mode: mesh
+    
+    # Force accumulation strategy when multiple contacts at same point:
+    #   - "sum": Sum all forces (total load)
+    #   - "max": Maximum force (peak stress)
+    force_accumulation: sum
+    
+    # Force component to visualize:
+    #   - "normal": Normal force only (perpendicular to surface)
+    #   - "tangent": Tangential force only (friction)
+    #   - "total": Total force magnitude
+    force_type: normal
+    
+    # Optional filters for contact selection (geom name prefixes)
+    source_filter_prefix: null
+    target_filter_prefix: null
+    
+    # Per-metric visualization (optional)
+    cmap: null
+    clim: [0.0, 40.0]
+    title: "contact normal force"  # Unit only - shows "(N)" instead of "Contact Force (N)"
+
+  # --- Pressure Distribution Metric ---
+  pressure_distribution:
+    # Estimated contact area per contact point in m² (default: 1 cm²)
+    # ONLY used when visualization_mode is "points" or as fallback when
+    # element-level data is unavailable (e.g., recording lacks full_contacts)
+    # For "cells"/"mesh" modes, actual triangle element areas are computed
+    contact_area_estimate: 1.0e-4
+    
+    # Force component to aggregate:
+    #   - "normal": Normal force only (perpendicular to contact surface)
+    #   - "tangent": Tangential (friction) force only
+    #   - "total": Total force magnitude
+    force_mode: normal
+    
+    # Visualization mode:
+    #   - "points": Point cloud at contact locations (variable topology)
+    #              Uses contact_area_estimate for pressure calculation
+    #   - "cells": Per-element pressure using actual triangle areas
+    #              Pressure = Force / Element_Area (physically accurate)
+    #              ** Recommended for accurate pressure analysis **
+    #   - "mesh": Pressure interpolated to vertices (smooth visualization)
+    #             First computes per-element, then averages to vertices
+    # Note: "cells" and "mesh" modes require a flexcomp to be specified
+    visualization_mode: cells
+    
+    # Force accumulation strategy when multiple contacts hit same element:
+    #   - "sum": Sum all forces at element (total load)
+    #   - "max": Maximum force at element (peak stress indicator)
+    force_accumulation: sum
+    
+    # Force percentile cap for outlier reduction (optional, 0-100)
+    # Forces above this percentile are clamped to the threshold value.
+    # Reduces impact of extreme outliers on pressure calculations.
+    # Example: 99.0 caps forces at the 99th percentile value.
+    # Set to null to disable capping (use all forces as-is).
+    force_percentile_cap: null
+    
+    # Override flexcomp name for pressure metric (optional)
+    # If set, overrides the global 'flexcomp' setting from metrics config
+    # Useful when pressure analysis needs a different flex body than other metrics
+    flex_name: null
+    
+    # Per-metric visualization (optional)
+    cmap: null
+    clim: [0.0, 150.0e3]
+    title: "contact pressure"  # Unit only - shows "(Pa)" instead of "Pressure (Pa)"
+    
+    # -------------------------------------------------------------------------
+    # Result fields from compute_from_recording (CELLS/MESH modes):
+    # -------------------------------------------------------------------------
+    #
+    # ELEMENT-LEVEL PRESSURE STATISTICS (per-element force / element_area):
+    #   These measure local pressure at individual mesh elements (triangles).
+    #   Can be very high when large forces concentrate on small elements.
+    #   - max_element_pressure: Peak pressure on any single element across all frames (Pa)
+    #   - mean_element_pressure: Average pressure across active elements (Pa)
+    #   Use these to identify "hot spots" where pressure concentrates.
+    #
+    # AGGREGATE PRESSURE STATISTICS (per-frame total_force / total_mesh_area):
+    #   These measure global/macroscopic pressure treating the whole mesh as one surface.
+    #   Represents what a large pressure sensor covering the area would measure.
+    #   - aggregate_pressure_mean: Mean per-frame aggregate pressure (Pa)
+    #   - aggregate_pressure_max: Maximum per-frame aggregate pressure (Pa)
+    #   - aggregate_pressure_p95: 95th percentile per-frame pressure (Pa)
+    #   - aggregate_pressure_p99: 99th percentile per-frame pressure (Pa)
+    #   Use these for overall comfort assessment and comparison with literature values.
+    #
+    # OTHER STATISTICS:
+    #   - n_active_elements: Number of elements with contacts
+    #   - total_elements: Total number of mesh elements
+    #   - total_contacts_on_flex: Total contacts on the flex body
+    #   - total_area: Total mesh surface area (m²) - sum of all element areas
+    #   - uniformity_index: Coefficient of variation (std/mean) of element pressures
+    #                       Lower values indicate more uniform pressure distribution
+    #
+    # Metadata:
+    #   - uses_actual_element_areas: True if actual triangle areas used
+    #   - mode: "vectorized_element_pressure" | "aggregate_estimate" | "empty"
+    #   - flex_id: Flex body ID used for computation
+
+
+# =============================================================================
+# Environment Variable Examples
+# =============================================================================
+# Uncomment to use environment variable substitution:
+#
+# playback:
+#   base_fps: ${PLAYBACK_FPS:-30.0}
+#
+# metrics:
+#   flexcomp: ${FLEXCOMP_NAME}
+#   element_stress:
+#     youngs_modulus: ${MATERIAL_E:-5000000}
+#     poisson_ratio: ${MATERIAL_NU:-0.45}
+
+
+# =============================================================================
+# Example: Clinical Evaluation Config
+# =============================================================================
+# Uncomment for a typical clinical evaluation setup:
+#
+# playback:
+#   base_fps: 60.0
+#   loop: true
+#   pure_visual: true
+#   show_controller: true
+#
+# export:
+#   fps: 60
+#   resolution: [3840, 2160]  # 4K
+#   layout: horizontal
+#
+# metrics:
+#   flexcomp: jaw_lower_flex
+#   metrics:
+#     - displacement
+#     - element_stress
+#     - pressure_distribution
+#   colormap: viridis
+#   
+#   displacement:
+#     length_unit: mm
+#     mode: relative  # Filter out jaw movement
+#   
+#   element_stress:
+#     youngs_modulus: 5.0e6  # 5 MPa (soft tissue)
+#     poisson_ratio: 0.45
+#     stress_unit: kPa
+#     visualization_mode: mesh  # Smooth interpolation
+#     flexcomp_model: continuum
+#   
+#   pressure_distribution:
+#     force_mode: normal
+#     contact_area_estimate: 5.0e-5  # 0.5 cm²
+
+
+# =============================================================================
+# Example: Quick Preview Config  
+# =============================================================================
+# Uncomment for fast preview without metrics:
+#
+# playback:
+#   base_fps: 60.0
+#   viz_fps: 30.0
+#   pure_visual: true
+#   show_controller: true
+#
+# export:
+#   resolution: [640, 480]  # Low resolution for speed

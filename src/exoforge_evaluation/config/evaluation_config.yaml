@@ -1,0 +1,36 @@
+# Copyright 2026 Paul-Otto Müller
+# SPDX-License-Identifier: Apache-2.0
+# Evaluation configuration for jaw exoskeleton
+# IEEE BioRob 2026 submission
+
+# MuJoCo model path
+model_path: "path/to/jaw_model.xml"
+
+# HDF5 trajectory files from jaw tracking system
+trajectory_paths:
+  - "path/to/trajectory1.h5"
+  - "path/to/trajectory2.h5"
+  - "path/to/trajectory3.h5"
+  - "path/to/trajectory4.h5"
+
+# Flexcomp body name for deformation analysis
+flexcomp_name: "jaw_exo_mask_flexcomp"
+
+# Output directory for results
+output_dir: "./evaluation_results"
+
+# Optional baseline model for comparison (e.g., rigid model)
+baseline_model_path: "path/to/jaw_model_rigid.xml"
+
+# Metrics to compute
+# Options: comfort, deformation, stability, kinematic, actuation
+metrics_enabled:
+  - comfort      # Contact forces, pressure distribution
+  - deformation  # Flexcomp displacement, strain
+  - stability    # Constraint violations, simulation stability
+
+# Whether to generate visualization outputs
+visualization_enabled: true
+
+# Save per-frame intermediate results
+save_intermediate: false

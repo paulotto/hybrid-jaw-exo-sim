@@ -1,0 +1,97 @@
+# Copyright 2026 Paul-Otto Müller
+# SPDX-License-Identifier: Apache-2.0
+# =============================================================================
+# Global Parameters Configuration
+# =============================================================================
+#
+# This file contains global default parameters for the exoforge framework.
+# Values here can be overridden by project-specific config files.
+#
+# =============================================================================
+
+# =============================================================================
+# Visualization Defaults
+# =============================================================================
+# Default settings for metric visualization windows
+
+visualization:
+  # Default colormap for metric visualizations
+  # Recommended: plasma (brighter low-end), viridis (perceptually uniform)
+  # Available: plasma, viridis, inferno, magma, cividis, YlOrRd, hot, Reds,
+  #            OrRd, coolwarm, RdBu, RdYlBu, Spectral, turbo, jet, batlow
+  default_colormap: viridis
+
+  # Background color preset for metric windows
+  # Options: White, Light Gray, Gray, Dark Gray, Black, Light Blue
+  background_preset: Black
+
+  # Text color preset for scalar bar labels and titles
+  # Options: Black, White, Dark Gray, Light Gray, Red, Blue
+  text_color_preset: White
+
+  # Font scale for scalar bar text (1.0 = default size)
+  # Range: 0.5 - 3.0
+  font_scale: 1.0
+
+  # Metric window size in pixels (width, height)
+  window_size: [800, 450]
+
+# =============================================================================
+# Auto-Clim (Color Limits) Settings
+# =============================================================================
+# Settings for automatic color limit computation based on data percentiles
+
+auto_clim:
+  # Whether to enable auto-clim by default
+  # When enabled, color limits are computed from recording data percentiles
+  enabled: true
+
+  # Percentile to use for upper color limit (clips outliers)
+  # 95.0 = use 95th percentile, ignoring top 5% of values
+  # 99.0 = use 99th percentile, ignoring top 1% of values
+  # Lower values clip more outliers, making colors "pop" more
+  percentile: 95.0
+
+  # Number of frames to sample when computing percentile statistics
+  # Higher values = more accurate but slower pre-scan
+  # 100 frames is usually sufficient for smooth distributions
+  sample_frames: 100
+
+# =============================================================================
+# Per-Metric Colormap Defaults
+# =============================================================================
+# Recommended default colormaps for different metric types
+# These are used when no explicit colormap is specified
+
+metric_colormaps:
+  # Deformation metrics: plasma has brighter low-end, good for displacement
+  displacement: viridis
+  edge_strain: viridis
+  edge_stress: viridis
+  element_strain: viridis
+  element_stress: viridis
+
+  # Energy metrics: inferno provides good contrast
+  deformation_energy: inferno
+
+  # Contact/pressure metrics: YlOrRd (yellow-orange-red) is intuitive for pressure
+  contact_force: YlOrRd
+  pressure_distribution: YlOrRd
+
+# =============================================================================
+# Wireframe Overlay Defaults
+# =============================================================================
+# Default settings for wireframe mesh overlay on metric visualizations
+
+wireframe:
+  # Whether to show wireframe overlay by default
+  enabled: true
+
+  # Wireframe line color (any matplotlib color name or hex)
+  color: black
+
+  # Wireframe transparency (0 = transparent, 1 = opaque)
+  opacity: 0.3
+
+  # Wireframe line width in pixels
+  line_width: 1.0
