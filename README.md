@@ -433,7 +433,7 @@ See [CITATION.cff](CITATION.cff) and [CITATION.bib](CITATION.bib).
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) (includes ArtiSynth / dynjaw bone-mesh attribution).
+Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE.md) (includes ArtiSynth / dynjaw bone-mesh attribution).
 
 ## Partial Funding
 
