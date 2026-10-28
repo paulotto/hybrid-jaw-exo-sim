@@ -140,6 +140,16 @@ class ActuatorLengthReference:
         """Total duration in seconds."""
         return float(self.times[-1] - self.times[0]) if len(self.times) > 0 else 0.0
 
+    @property
+    def _has_usable_names(self) -> bool:
+        # Unnamed actuators come back from mj_id2name as None
+        return bool(self.actuator_names) and all(self.actuator_names)
+
+    @property
+    def has_actuator_selection(self) -> bool:
+        """Whether the reference records which actuators it was generated for."""
+        return self._has_usable_names or self.actuator_ids is not None
+
     def get_tracker_config(self) -> Optional[Any]:
         """Get TrackerConfig from stored configuration.
 
@@ -166,6 +176,54 @@ class ActuatorLengthReference:
         if tracking_site is not None:
             self.tracking_site = tracking_site
 
+    def resolve_actuator_ids(self, model: MjModel) -> list[int]:
+        """Map this reference's actuator columns onto actuator IDs of ``model``.
+
+        Actuators are matched by ``actuator_names`` (accepting names with or
+        without the ``_`` attach prefix), so a reference stays valid for any
+        model with the same actuator names, regardless of actuator order. The
+        stored ``actuator_ids`` are only used when the reference has no names.
+        If neither is stored, all actuators of the model are used.
+
+        Args:
+            model: MuJoCo model the reference will be tracked on.
+
+        Returns:
+            Actuator IDs, one per column of ``lengths``.
+
+        Raises:
+            ValueError: If stored names are missing from the model, or the
+                number of resolved actuators does not match ``num_actuators``.
+        """
+        from exoforge_control.model_names import resolve_actuator_ids
+
+        if self._has_usable_names:
+            try:
+                ids = resolve_actuator_ids(model, self.actuator_names)
+            except ValueError as e:
+                raise ValueError(
+                    f"Reference actuators do not match the model: {e}. "
+                    "Regenerate the reference for this model."
+                ) from None
+            if self.actuator_ids is not None and list(self.actuator_ids) != ids:
+                logger.info(
+                    "Reference actuator IDs %s differ from IDs resolved by name "
+                    "%s; using names.",
+                    list(self.actuator_ids),
+                    ids,
+                )
+        elif self.actuator_ids is not None:
+            ids = [int(i) for i in self.actuator_ids]
+        else:
+            ids = list(range(model.nu))
+
+        if len(ids) != self.num_actuators:
+            raise ValueError(
+                f"Reference has {self.num_actuators} actuator columns but "
+                f"{len(ids)} actuators were resolved in the model."
+            )
+        return ids
+
     def save(self, filepath: Path | str) -> None:
         """Save reference to H5 file.
 
@@ -178,9 +236,10 @@ class ActuatorLengthReference:
         with h5py.File(filepath, "w") as f:
             f.create_dataset("times", data=self.times)
             f.create_dataset("lengths", data=self.lengths)
+            # Names are the primary actuator key on load; IDs are a fallback
             f.create_dataset(
                 "actuator_names",
-                data=[n.encode("utf-8") for n in self.actuator_names],
+                data=[(n or "").encode("utf-8") for n in self.actuator_names],
             )
             f.attrs["sample_rate"] = self.sample_rate
             f.attrs["num_actuators"] = self.num_actuators
@@ -228,14 +287,22 @@ class ActuatorLengthReference:
         with h5py.File(filepath, "r") as f:
             times = np.asarray(f["times"])
             lengths = np.asarray(f["lengths"])
-            actuator_names = [
-                n.decode("utf-8") for n in np.asarray(f["actuator_names"])
-            ]
+            # Names are the primary actuator key (see resolve_actuator_ids)
+            actuator_names = (
+                [
+                    n.decode("utf-8") if isinstance(n, bytes) else str(n)
+                    for n in np.asarray(f["actuator_names"])
+                ]
+                if "actuator_names" in f
+                else []
+            )
             sample_rate = float(f.attrs.get("sample_rate", 100.0))
 
             # Load actuator IDs if available (backward compat: may be missing)
             actuator_ids = (
-                list(np.asarray(f["actuator_ids"])) if "actuator_ids" in f else None
+                [int(i) for i in np.asarray(f["actuator_ids"])]
+                if "actuator_ids" in f
+                else None
             )
 
             joint_positions = (
@@ -431,7 +498,7 @@ class ActuatorLengthReferenceGenerator:
         Args:
             model: MuJoCo model.
             data: MuJoCo data.
-            names: List of actuator names.
+            names: List of actuator names (with or without ``_`` prefix).
             config: Generation configuration.
 
         Returns:
@@ -440,12 +507,9 @@ class ActuatorLengthReferenceGenerator:
         Raises:
             ValueError: If any name is not found.
         """
-        actuator_ids = []
-        for name in names:
-            aid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name)
-            if aid < 0:
-                raise ValueError(f"Actuator '{name}' not found in model")
-            actuator_ids.append(aid)
+        from exoforge_control.model_names import resolve_actuator_ids
+
+        actuator_ids = resolve_actuator_ids(model, names)
         return cls(model, data, actuator_ids=actuator_ids, config=config)
 
     @classmethod

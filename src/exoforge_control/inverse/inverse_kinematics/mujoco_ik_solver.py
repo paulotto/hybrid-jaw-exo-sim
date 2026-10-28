@@ -398,18 +398,21 @@ class MuJoCoIKSolver(InverseKinematicsSolver):
                 for i in range(model.njnt)
             ]
         else:
-            self._joint_names = list(joint_names)
+            from exoforge_control.model_names import find_id
+
+            # Accepts "tmj_hinge_x" or "_tmj_hinge_x" (attach prefix)
             self._joint_ids = np.array(
-                [
-                    mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, name)
-                    for name in joint_names
-                ]
+                [find_id(model, mujoco.mjtObj.mjOBJ_JOINT, name) for name in joint_names]
             )
             if np.any(self._joint_ids < 0):
                 missing = [
                     name for name, jid in zip(joint_names, self._joint_ids) if jid < 0
                 ]
                 raise ValueError(f"Joints not found in model: {missing}")
+            self._joint_names = [
+                mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, int(jid))
+                for jid in self._joint_ids
+            ]
 
         # Build joint type info and indices
         self._build_joint_indices()

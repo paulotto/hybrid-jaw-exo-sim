@@ -7,13 +7,27 @@ actuation modes (tendons+muscles default, muscles only, all actuators).
 
 Paths are relative to the repository root (see ``_repo_paths`` /
 ``HYBRID_JAW_EXO_SIM_ROOT``).
+
+Two views of the same configuration:
+
+- :func:`get_pipeline_config` returns an explicit
+  :class:`~exoforge_evaluation.pipeline.PipelineConfig` (preferred; supports
+  swapping in another model / reference / output directory, e.g. for
+  subject-specific exoskeleton models).
+- :func:`get_config` returns the legacy dict of ``record_and_evaluate``
+  module-variable overrides.
 """
 
 from __future__ import annotations
 
-from typing import Any, Literal, Sequence
+import dataclasses
+import logging
+from pathlib import Path
+from typing import Any, Literal, Optional, Sequence, Union
 
 from exoforge_evaluation.scripts._repo_paths import data_jaw, mjcf_jaw
+
+logger = logging.getLogger(__name__)
 
 ActuationMode = Literal["tendons_muscles", "only_muscle", "all_act"]
 
@@ -64,6 +78,15 @@ BIOROB_METRICS: list[str] = [
     "element_stress",
     "deformation_energy",
     "simulation_stability",
+]
+
+#: Actuator groups for the "actuator_force_selected_<i>" metrics, as used for
+#: the paper results (muscles with the "_" attach prefix of the exo model).
+ACTUATOR_FORCE_SELECTED_ACTUATORS: list[list[str]] = [
+    ["motor_close_left", "motor_close_right"],
+    ["motor_open_left", "motor_open_right"],
+    list(ACTUATOR_LIST),
+    ["_" + m for m in MUSCLE_LIST],
 ]
 
 # Config name → (material_key, actuation mode)
@@ -177,10 +200,86 @@ def get_config(name: str) -> dict[str, Any]:
         "STRESS_POISSON_RATIO": mat["STRESS_POISSON_RATIO"],
         "ENERGY_YOUNGS_MODULUS": mat["ENERGY_YOUNGS_MODULUS"],
         "METRICS_TO_COMPUTE": list(BIOROB_METRICS),
+        "ACTUATOR_FORCE_SELECTED_ACTUATORS": [
+            list(g) for g in ACTUATOR_FORCE_SELECTED_ACTUATORS
+        ],
         "DEFORMATION_FLEX_NAME": "jaw_exo_mask_flexcomp",
+        # As recorded in the paper results (evaluation_config of the JSONs)
+        "PRESSURE_FORCE_PERCENTILE_CAP": 95.0,
         # Headless by default; enable with CLI --visualize
         "VISUALIZE": False,
     }
+
+
+def get_pipeline_config(
+    name: str,
+    *,
+    model_path: Optional[Union[str, Path]] = None,
+    reference_path: Optional[Union[str, Path]] = None,
+    fk_model_path: Optional[Union[str, Path]] = None,
+    output_dir: Optional[Union[str, Path]] = None,
+    **overrides: Any,
+):
+    """Build a BioRob paper configuration as an explicit ``PipelineConfig``.
+
+    Without arguments this reproduces the paper run of ``name`` (same
+    settings as ``python -m exoforge_evaluation.scripts.biorob_2026.run``).
+
+    Args:
+        name: One of the keys in ``CONFIG_NAMES``.
+        model_path: Simulated model XML (default: the BioRob model). When
+            given without ``fk_model_path``, IK/FK for the IK-achievable error
+            use the simulated model itself rather than the generic BioRob
+            flex-free model, since the geometry may differ.
+        reference_path: Actuator-length reference H5 (default: paper
+            reference of the actuation mode).
+        fk_model_path: Flex-free model for IK/FK (sets both ik_model_path and
+            fk_model_path).
+        output_dir: Directory for the recording NPZ and results JSON (same
+            file names as the paper run; default: ``data/jaw/...``).
+        **overrides: Any other ``PipelineConfig`` field (lowercase names;
+            legacy UPPERCASE module-variable names are accepted too).
+
+    Returns:
+        PipelineConfig for :func:`exoforge_evaluation.pipeline.run_pipeline`.
+    """
+    from exoforge_evaluation.pipeline import PipelineConfig
+
+    legacy = get_config(name)
+    fields = {f.name for f in dataclasses.fields(PipelineConfig)}
+    kwargs: dict[str, Any] = {k.lower(): v for k, v in legacy.items()}
+    # Module defaults of record_and_evaluate that differ from PipelineConfig's
+    kwargs.setdefault("skip_recording_if_exists", True)
+    kwargs.setdefault("verbose", True)
+
+    if model_path is not None:
+        kwargs["model_path"] = Path(model_path)
+        if fk_model_path is None:
+            logger.info(
+                "Custom model_path without fk_model_path: IK/FK use the "
+                "simulated model"
+            )
+            kwargs["ik_model_path"] = None
+            kwargs["fk_model_path"] = None
+    if fk_model_path is not None:
+        kwargs["ik_model_path"] = Path(fk_model_path)
+        kwargs["fk_model_path"] = Path(fk_model_path)
+    if reference_path is not None:
+        kwargs["reference_path"] = Path(reference_path)
+    if output_dir is not None:
+        out = Path(output_dir)
+        kwargs["recording_output_path"] = out / Path(kwargs["recording_output_path"]).name
+        kwargs["evaluation_output_path"] = (
+            out / Path(kwargs["evaluation_output_path"]).name
+        )
+
+    for key, value in overrides.items():
+        field_name = key.lower()
+        if field_name not in fields:
+            raise KeyError(f"Unknown PipelineConfig field: {key!r}")
+        kwargs[field_name] = value
+
+    return PipelineConfig(**kwargs)
 
 
 def list_configs() -> list[str]:

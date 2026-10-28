@@ -633,9 +633,10 @@ class IKTarget:
             To add velocity/acceleration data for differential IK, chain with
             ``.with_velocities()`` and ``.with_accelerations()`` methods.
         """
-        site_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, site_name)
-        if site_id < 0:
-            raise ValueError(f"Site '{site_name}' not found in model")
+        from exoforge_control.model_names import resolve_site
+
+        # Accepts "incisal_point" or "_incisal_point" (attach prefix)
+        site_id, site_name = resolve_site(model, site_name)
 
         return cls(
             target_positions=np.asarray(position),

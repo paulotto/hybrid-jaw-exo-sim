@@ -166,11 +166,11 @@ config = ValidationConfig(
         ik_failure_strategy="interpolate",
     ),
     tracker_config=TrackerConfig(
-        pid=PIDConfig(kp=75.0, ki=8.0, kd=15.0),
+        pid_config=PIDConfig(kp=75.0, ki=8.0, kd=15.0),
         interpolation_kind="cubic",
     ),
     visualize=False,
-    save_reference_path=Path("reference.h5"),
+    reference_output_path=Path("reference.h5"),
 )
 
 # Run validation

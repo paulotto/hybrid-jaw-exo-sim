@@ -299,11 +299,16 @@ class ActuatorLengthTracker:
         config: Optional[TrackerConfig] = None,
         tracking_site: Optional[str] = None,
         actuator_ids: Optional[Sequence[int]] = None,
+        actuator_names: Optional[Sequence[str]] = None,
     ) -> ActuatorLengthTracker:
         """Create tracker from pre-generated reference.
 
-        If actuator_ids is not provided, uses reference.actuator_ids if available,
-        otherwise uses all actuators.
+        The controlled actuators are taken from the reference: by
+        ``reference.actuator_names`` (prefix-tolerant, so the reference works
+        on any model with the same actuator names), falling back to
+        ``reference.actuator_ids`` only when the reference stores no names.
+        If the reference stores neither, ``actuator_names`` / ``actuator_ids``
+        select the actuators (default: all).
 
         Args:
             model: MuJoCo model.
@@ -311,33 +316,42 @@ class ActuatorLengthTracker:
             reference: Pre-generated actuator length reference.
             config: Tracker configuration.
             tracking_site: Site name to record position (for evaluation).
-            actuator_ids: Actuator IDs to control (overrides reference).
+            actuator_ids: Expected actuator IDs; must match the reference.
+            actuator_names: Expected actuator names; must match the reference.
 
         Returns:
             Configured ActuatorLengthTracker.
 
         Raises:
-            ValueError: If actuator_ids mismatch reference.actuator_ids.
+            ValueError: If the reference's actuators are not in the model, or
+                the given actuator_names / actuator_ids select different
+                actuators than the reference.
         """
-        # Determine actuator IDs
-        if actuator_ids is not None:
-            resolved_ids = list(actuator_ids)
-        elif reference.actuator_ids is not None:
-            resolved_ids = reference.actuator_ids
-        else:
-            resolved_ids = None  # Will use all actuators
+        from exoforge_control.model_names import resolve_actuator_ids
 
-        # Validate if both provided
-        if (
-            actuator_ids is not None
-            and reference.actuator_ids is not None
-            and list(actuator_ids) != reference.actuator_ids
-        ):
-            raise ValueError(
-                f"actuator_ids mismatch: provided {list(actuator_ids)}, "
-                f"reference has {reference.actuator_ids}. "
-                "Use actuator_ids=None to use reference's actuator_ids."
-            )
+        requested_ids: Optional[list[int]] = None
+        if actuator_names is not None:
+            requested_ids = resolve_actuator_ids(model, actuator_names)
+        if actuator_ids is not None:
+            ids = [int(i) for i in actuator_ids]
+            if requested_ids is not None and ids != requested_ids:
+                raise ValueError(
+                    f"actuator_names {list(actuator_names or [])} resolve to "
+                    f"{requested_ids}, but actuator_ids is {ids}."
+                )
+            requested_ids = ids
+
+        if reference.has_actuator_selection:
+            resolved_ids: Optional[list[int]] = reference.resolve_actuator_ids(model)
+            if requested_ids is not None and requested_ids != resolved_ids:
+                raise ValueError(
+                    "Requested actuators do not match the reference: requested "
+                    f"IDs {requested_ids}, reference actuators "
+                    f"{reference.actuator_names} resolve to IDs {resolved_ids}. "
+                    "Omit actuator_names/actuator_ids to use the reference's."
+                )
+        else:
+            resolved_ids = requested_ids  # None → all actuators
 
         tracker = cls(model, data, actuator_ids=resolved_ids, config=config)
         tracker.set_reference(reference)
@@ -390,7 +404,7 @@ class ActuatorLengthTracker:
         Args:
             model: MuJoCo model.
             data: MuJoCo data.
-            names: List of actuator names.
+            names: List of actuator names (with or without ``_`` prefix).
             reference: Pre-generated reference.
             config: Tracker configuration.
             tracking_site: Site name to record position.
@@ -399,16 +413,10 @@ class ActuatorLengthTracker:
             Configured ActuatorLengthTracker.
 
         Raises:
-            ValueError: If any name is not found.
+            ValueError: If any name is not found or names mismatch the reference.
         """
-        actuator_ids = []
-        for name in names:
-            aid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name)
-            if aid < 0:
-                raise ValueError(f"Actuator '{name}' not found in model")
-            actuator_ids.append(aid)
         return cls.from_reference(
-            model, data, reference, config, tracking_site, actuator_ids
+            model, data, reference, config, tracking_site, actuator_names=names
         )
 
     # =========================================================================
@@ -463,9 +471,9 @@ class ActuatorLengthTracker:
         Args:
             site_name: MuJoCo site name.
         """
-        site_id = mujoco.mj_name2id(self._model, mujoco.mjtObj.mjOBJ_SITE, site_name)
-        if site_id < 0:
-            raise ValueError(f"Site '{site_name}' not found in model")
+        from exoforge_control.model_names import resolve_site
+
+        site_id, site_name = resolve_site(self._model, site_name)
         self._tracking_site_id = site_id
         logger.debug(f"Tracking site set to '{site_name}' (id={site_id})")
 

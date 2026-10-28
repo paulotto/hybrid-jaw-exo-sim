@@ -22,7 +22,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-playback = ["qtpy", "PyQt5"]
+# pyvistaqt: BackgroundPlotter of visualization/metric_viewer.py
+playback = ["qtpy", "PyQt5", "pyvistaqt"]
 dev = ["pytest", "pytest-cov", "pytest-timeout"]
 jts = ["jaw-tracking-system"]
 all = ["hybrid-jaw-exo-sim[playback,dev,jts]"]

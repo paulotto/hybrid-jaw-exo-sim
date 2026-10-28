@@ -166,7 +166,23 @@ Combined pipeline for recording PID-controlled simulations and computing evaluat
 
 ### Configuration
 
-This script uses module-level variables for configuration. Import and modify before running:
+For library use, prefer the explicit-config API in `exoforge_evaluation.pipeline`; its `PipelineConfig` fields are the lowercase names of the module variables below:
+
+```python
+from exoforge_evaluation.pipeline import PipelineConfig, run_pipeline
+
+config = PipelineConfig(
+    model_path=Path("path/to/model.xml"),
+    reference_path=Path("path/to/reference.h5"),
+    recording_output_path=Path("path/to/recording.npz"),
+    evaluation_output_path=Path("path/to/results.json"),
+    pid_kp=75.0, pid_ki=8.0, pid_kd=15.0,
+    metrics_to_compute=["tracking_error", "actuator_force", "contact_force"],
+)
+recording, results = run_pipeline(config)
+```
+
+The script itself uses module-level variables for configuration (it snapshots them with `PipelineConfig.from_module` on each call). Import and modify before running:
 
 ```python
 from exoforge_evaluation.scripts import record_and_evaluate as re

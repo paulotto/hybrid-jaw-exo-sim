@@ -704,6 +704,7 @@ class SimulationRecorder:
         tracking_site: Optional[str] = None,
         actuator_ids: Optional[Sequence[int]] = None,
         xml_path: Optional[Path] = None,
+        actuator_names: Optional[Sequence[str]] = None,
     ) -> SimulationRecorder:
         """Create recorder from pre-generated reference.
 
@@ -719,8 +720,9 @@ class SimulationRecorder:
                 reference has tracker_config stored, uses that.
             tracking_site: Site name to record position (for kinematics). If None
                 and reference has tracking_site stored, uses that.
-            actuator_ids: Actuator IDs to control (overrides reference).
+            actuator_ids: Expected actuator IDs (must match the reference).
             xml_path: Path to model XML for flex elasticity parameter extraction.
+            actuator_names: Expected actuator names (must match the reference).
 
         Returns:
             Configured SimulationRecorder.
@@ -748,6 +750,7 @@ class SimulationRecorder:
             config=effective_tracker_config,
             tracking_site=effective_tracking_site,
             actuator_ids=actuator_ids,
+            actuator_names=actuator_names,
         )
         return cls(
             model,
@@ -771,6 +774,7 @@ class SimulationRecorder:
         tracking_site: Optional[str] = None,
         actuator_ids: Optional[Sequence[int]] = None,
         xml_path: Optional[Path] = None,
+        actuator_names: Optional[Sequence[str]] = None,
     ) -> SimulationRecorder:
         """Create recorder from reference H5 file.
 
@@ -786,8 +790,9 @@ class SimulationRecorder:
                 reference file has tracker_config stored, uses that.
             tracking_site: Site name to record position. If None and reference
                 file has tracking_site stored, uses that.
-            actuator_ids: Actuator IDs to control.
+            actuator_ids: Expected actuator IDs (must match the reference).
             xml_path: Path to model XML for flex elasticity parameter extraction.
+            actuator_names: Expected actuator names (must match the reference).
 
         Returns:
             Configured SimulationRecorder.
@@ -824,6 +829,7 @@ class SimulationRecorder:
             tracking_site=effective_tracking_site,
             actuator_ids=actuator_ids,
             xml_path=xml_path,
+            actuator_names=actuator_names,
         )
         # Update reference_path in metadata (from_reference doesn't know the path)
         recorder._state_recorder.metadata["reference"]["file_path"] = str(

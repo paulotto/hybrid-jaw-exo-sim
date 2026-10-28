@@ -10,6 +10,11 @@ pipeline for recording PID-controlled simulations and computing metrics.
 All parameters are exposed as module-level variables for easy configuration.
 Import this module, modify the variables, then call `run_pipeline()`.
 
+For library use (no module state), prefer the explicit-config API in
+``exoforge_evaluation.pipeline`` (``PipelineConfig`` + ``run_pipeline(config)``);
+the functions here are thin wrappers that snapshot the module variables via
+``PipelineConfig.from_module``.
+
 Usage:
     from exoforge_evaluation.scripts import record_and_evaluate as re
 
@@ -35,6 +40,7 @@ License: Apache-2.0
 from __future__ import annotations
 
 import logging
+import sys
 from pathlib import Path
 from typing import Any, Optional, Sequence, Union
 
@@ -68,6 +74,7 @@ from exoforge_control.tracking import (
     TrackerConfig as TrackerConfig,
     TrackingResult as TrackingResult,
 )
+from exoforge_evaluation import pipeline as _pipeline
 
 # Evaluation configuration
 from exoforge_evaluation.core.evaluation_runner import (
@@ -119,6 +126,9 @@ from exoforge_evaluation.metrics.kinematic_metrics import (
     ROMMetric as ROMMetric,
     SiteFilter as SiteFilter,
 )
+
+# Explicit-config pipeline (preferred for library use)
+from exoforge_evaluation.pipeline import PipelineConfig as PipelineConfig
 
 logger = logging.getLogger(__name__)
 
@@ -278,6 +288,8 @@ __all__ = [
     "build_evaluation_config",
     "build_reference_generator_config",
     "build_metric_config_metadata",
+    "module_config",
+    "PipelineConfig",
     "load_model",
     "load_reference",
     "generate_reference",
@@ -785,6 +797,14 @@ INSTALL_SIGNAL_HANDLERS: bool = True
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
+# Thin wrappers over exoforge_evaluation.pipeline that read the module
+# variables above. New code should build a PipelineConfig and call
+# exoforge_evaluation.pipeline directly.
+
+
+def module_config() -> PipelineConfig:
+    """Snapshot the module variables of this module as a PipelineConfig."""
+    return PipelineConfig.from_module(sys.modules[__name__])
 
 
 def build_pid_config() -> PIDConfig:
@@ -793,34 +813,12 @@ def build_pid_config() -> PIDConfig:
     If PID_CONFIG is set, returns it directly. Otherwise, builds from
     individual PID_* parameters.
     """
-    # Use preset if configured with the default
-    if PID_CONFIG is not None:
-        return PID_CONFIG
-
-    return PIDConfig(
-        kp=PID_KP,
-        ki=PID_KI,
-        kd=PID_KD,
-        anti_windup_limit=PID_ANTI_WINDUP_LIMIT,
-        derivative_filter_tau=PID_DERIVATIVE_FILTER_TAU,
-        error_deadband=PID_ERROR_DEADBAND,
-        output_limits=PID_OUTPUT_LIMITS,
-        invert_error=PID_INVERT_ERROR,
-    )
+    return _pipeline.build_pid_config(module_config())
 
 
 def build_tracker_config() -> TrackerConfig:
     """Build TrackerConfig from module-level settings."""
-    if TRACKER_CONFIG is not None:
-        return TRACKER_CONFIG
-
-    return TrackerConfig(
-        pid_config=build_pid_config(),
-        interpolation_kind=INTERPOLATION_KIND,
-        loop_trajectory=LOOP_TRAJECTORY,
-        record_history=RECORD_TRACKER_HISTORY,
-        history_downsample=TRACKER_HISTORY_DOWNSAMPLE,
-    )
+    return _pipeline.build_tracker_config(module_config())
 
 
 def build_recording_config(
@@ -832,19 +830,8 @@ def build_recording_config(
         output_path: Optional override for recording output path.
         model_path: Optional path to the MuJoCo model XML file.
     """
-    metadata = dict(RECORDING_METADATA)  # Make a copy to avoid modifying the global
-    if model_path:
-        metadata["model_path"] = str(model_path.resolve())  # Store absolute path
-
-    return RecordingConfig(
-        output_path=output_path or RECORDING_OUTPUT_PATH,
-        components=RECORDING_COMPONENTS,
-        buffer_size=RECORDING_BUFFER_SIZE,
-        precision=RECORDING_PRECISION,
-        record_tracking_data=RECORD_TRACKING_DATA,
-        record_interval=RECORD_INTERVAL,
-        install_signal_handlers=INSTALL_SIGNAL_HANDLERS,
-        metadata=metadata,
+    return _pipeline.build_recording_config(
+        module_config(), output_path=output_path, model_path=model_path
     )
 
 
@@ -855,230 +842,45 @@ def build_evaluation_config(
 ) -> EvaluationConfig:
     """Build EvaluationConfig from module-level settings.
 
-    Automatically builds MetricSpec for ROM and tracking_error metrics with
-    configured parameters (site filters, units, etc.).
-
     Args:
         recording_path: Optional override for recording path.
         output_path: Optional override for output path.
         model_path: Optional path to the MuJoCo model XML file.
     """
-    # Build metrics list, replacing string names with configured MetricSpecs
-    metrics: list[Union[MetricSpec, str]] = []
-
-    for m in METRICS_TO_COMPUTE:
-        if isinstance(m, str) and m == "rom":
-            # Build ROM metric spec with module-level configuration
-            rom_params: dict[str, Any] = {
-                "compute_theoretical": ROM_COMPUTE_THEORETICAL,
-                "theoretical_samples": ROM_THEORETICAL_SAMPLES,
-                "length_unit": ROM_LENGTH_UNIT,
-            }
-            if ROM_SITE_FILTER is not None:
-                rom_params["site_filter"] = ROM_SITE_FILTER
-            if ROM_JOINT_FILTER is not None:
-                rom_params["joint_filter"] = ROM_JOINT_FILTER
-
-            metrics.append(MetricSpec(name="rom", params=rom_params))
-        elif isinstance(m, str) and m == "tracking_error":
-            # Build tracking_error metric spec with module-level configuration
-            tracking_params: dict[str, Any] = {
-                "length_unit": TRACKING_ERROR_LENGTH_UNIT,
-            }
-            if TRACKING_ERROR_SITE_FILTER is not None:
-                tracking_params["site_filter"] = TRACKING_ERROR_SITE_FILTER
-
-            metrics.append(MetricSpec(name="tracking_error", params=tracking_params))
-        elif isinstance(m, str) and m == "ik_achievable_tracking_error":
-            # Build IK-achievable tracking error metric spec
-            # If reference_path is provided, positions are loaded from it (fast).
-            # Otherwise, IK is re-computed at evaluation time (slow).
-            ik_tracking_params: dict[str, Any] = {
-                "length_unit": IK_ACHIEVABLE_TRACKING_ERROR_LENGTH_UNIT,
-            }
-            if IK_ACHIEVABLE_TRACKING_ERROR_SITE_FILTER is not None:
-                ik_tracking_params["site_filter"] = IK_ACHIEVABLE_TRACKING_ERROR_SITE_FILTER
-            if IK_ACHIEVABLE_TRACKING_ERROR_DAMPING_OVERRIDE is not None:
-                ik_tracking_params["ik_damping_override"] = (
-                    IK_ACHIEVABLE_TRACKING_ERROR_DAMPING_OVERRIDE
-                )
-            if IK_ACHIEVABLE_TRACKING_ERROR_FK_MODEL_PATH is not None:
-                ik_tracking_params["fk_model_path"] = str(
-                    IK_ACHIEVABLE_TRACKING_ERROR_FK_MODEL_PATH
-                )
-            if IK_ACHIEVABLE_TRACKING_ERROR_REFERENCE_PATH is not None:
-                ik_tracking_params["reference_path"] = str(
-                    IK_ACHIEVABLE_TRACKING_ERROR_REFERENCE_PATH
-                )
-
-            metrics.append(
-                MetricSpec(name="ik_achievable_tracking_error", params=ik_tracking_params)
-            )
-        elif isinstance(m, str) and m == "actuator_force":
-            # Build actuator_force metric spec with optional selected actuators
-            # The EvaluationRunner will create:
-            #   1. "actuator_force" for ALL actuators (always)
-            #   2. "actuator_force_selected" for the subset (if selected_actuators provided)
-            actuator_force_params: dict[str, Any] = {}
-            if ACTUATOR_FORCE_SELECTED_ACTUATORS:
-                actuator_force_params["selected_actuators"] = (
-                    ACTUATOR_FORCE_SELECTED_ACTUATORS
-                )
-            metrics.append(
-                MetricSpec(name="actuator_force", params=actuator_force_params)
-            )
-        elif isinstance(m, str) and m in (
-            "displacement",
-            "edge_strain",
-            "edge_stress",
-            "element_strain",
-            "element_stress",
-            "deformation_energy",
-        ):
-            # Build deformation metric spec with flex_name and material parameters
-            if DEFORMATION_FLEX_NAME is not None:
-                deform_params: dict[str, Any] = {
-                    "flex_name": DEFORMATION_FLEX_NAME,
-                }
-                # Add metric-specific parameters
-                if m == "displacement":
-                    deform_params["length_unit"] = DEFORMATION_LENGTH_UNIT
-                elif m == "edge_strain":
-                    deform_params["strain_unit"] = STRAIN_UNIT
-                elif m == "edge_stress":
-                    deform_params["youngs_modulus"] = STRESS_YOUNGS_MODULUS
-                    deform_params["stress_unit"] = STRESS_UNIT
-                elif m == "element_strain":
-                    deform_params["strain_unit"] = STRAIN_UNIT
-                    # Optional: pass poisson_ratio for stress estimation
-                    deform_params["poisson_ratio"] = STRESS_POISSON_RATIO
-                elif m == "element_stress":
-                    deform_params["youngs_modulus"] = STRESS_YOUNGS_MODULUS
-                    deform_params["poisson_ratio"] = STRESS_POISSON_RATIO
-                    deform_params["stress_unit"] = STRESS_UNIT
-                elif m == "deformation_energy":
-                    deform_params["youngs_modulus"] = ENERGY_YOUNGS_MODULUS
-                    deform_params["energy_unit"] = ENERGY_UNIT
-                metrics.append(MetricSpec(name=m, params=deform_params))
-            else:
-                logger.warning(f"Skipping {m} metric: DEFORMATION_FLEX_NAME not set")
-        elif isinstance(m, str) and m in ("contact_force", "pressure_distribution"):
-            # Build contact/pressure metric spec with flex_name for mesh/cells mode
-            # These metrics can work without flex_data (points mode) but benefit from it
-            comfort_params: dict[str, Any] = {}
-            if DEFORMATION_FLEX_NAME is not None:
-                comfort_params["flex_name"] = DEFORMATION_FLEX_NAME
-                # Default to cells mode for accurate per-element pressure calculation
-                comfort_params["visualization_mode"] = "cells"
-            # Add force percentile cap for pressure distribution
-            if m == "pressure_distribution" and PRESSURE_FORCE_PERCENTILE_CAP is not None:
-                comfort_params["force_percentile_cap"] = PRESSURE_FORCE_PERCENTILE_CAP
-            metrics.append(MetricSpec(name=m, params=comfort_params))
-        else:
-            metrics.append(m)
-
-    return EvaluationConfig(
-        recording_path=recording_path or RECORDING_OUTPUT_PATH,
-        metrics=metrics,
-        output_path=output_path or EVALUATION_OUTPUT_PATH,
-        downsample=EVALUATION_DOWNSAMPLE,
-        start_frame=EVALUATION_START_FRAME,
-        end_frame=EVALUATION_END_FRAME,
+    return _pipeline.build_evaluation_config(
+        module_config(),
+        recording_path=recording_path,
+        output_path=output_path,
         model_path=model_path,
     )
 
 
 def build_metric_config_metadata() -> dict[str, Any]:
-    """Build metadata dictionary containing all metric configuration parameters.
-
-    Returns a dictionary with all the metric-related configuration values used
-    for evaluation. This is useful for documenting exactly what parameters
-    were used when computing metrics.
-
-    Returns:
-        Dictionary with metric configuration metadata.
-    """
-    return {
-        "deformation": {
-            "flex_name": DEFORMATION_FLEX_NAME,
-            "length_unit": DEFORMATION_LENGTH_UNIT.name
-            if DEFORMATION_LENGTH_UNIT
-            else None,
-        },
-        "stress": {
-            "youngs_modulus_pa": STRESS_YOUNGS_MODULUS,
-            "poisson_ratio": STRESS_POISSON_RATIO,
-            "unit": STRESS_UNIT.name if STRESS_UNIT else None,
-        },
-        "strain": {
-            "unit": STRAIN_UNIT.name if STRAIN_UNIT else None,
-        },
-        "energy": {
-            "youngs_modulus_pa": ENERGY_YOUNGS_MODULUS,
-            "unit": ENERGY_UNIT.name if ENERGY_UNIT else None,
-        },
-        "rom": {
-            "site_filter": str(ROM_SITE_FILTER) if ROM_SITE_FILTER else None,
-            "joint_filter": str(ROM_JOINT_FILTER) if ROM_JOINT_FILTER else None,
-            "compute_theoretical": ROM_COMPUTE_THEORETICAL,
-            "theoretical_samples": ROM_THEORETICAL_SAMPLES,
-            "length_unit": ROM_LENGTH_UNIT.name if ROM_LENGTH_UNIT else None,
-        },
-        "tracking_error": {
-            "site_filter": str(TRACKING_ERROR_SITE_FILTER)
-            if TRACKING_ERROR_SITE_FILTER
-            else None,
-            "length_unit": TRACKING_ERROR_LENGTH_UNIT.name
-            if TRACKING_ERROR_LENGTH_UNIT
-            else None,
-        },
-        "ik_achievable_tracking_error": {
-            "site_filter": str(IK_ACHIEVABLE_TRACKING_ERROR_SITE_FILTER)
-            if IK_ACHIEVABLE_TRACKING_ERROR_SITE_FILTER
-            else None,
-            "length_unit": IK_ACHIEVABLE_TRACKING_ERROR_LENGTH_UNIT.name
-            if IK_ACHIEVABLE_TRACKING_ERROR_LENGTH_UNIT
-            else None,
-            "ik_damping_override": IK_ACHIEVABLE_TRACKING_ERROR_DAMPING_OVERRIDE,
-            "fk_model_path": str(IK_ACHIEVABLE_TRACKING_ERROR_FK_MODEL_PATH)
-            if IK_ACHIEVABLE_TRACKING_ERROR_FK_MODEL_PATH
-            else None,
-        },
-        "actuator_force": {
-            "selected_actuators": ACTUATOR_FORCE_SELECTED_ACTUATORS,
-        },
-    }
+    """Build metadata dictionary containing all metric configuration parameters."""
+    return _pipeline.build_metric_config_metadata(module_config())
 
 
 def build_reference_generator_config() -> ReferenceGeneratorConfig:
     """Build ReferenceGeneratorConfig from module-level settings."""
-    return ReferenceGeneratorConfig(
-        ik_max_iterations=IK_MAX_ITERATIONS,
-        ik_tolerance=IK_TOLERANCE,
-        ik_damping=IK_DAMPING,
-        ik_failure_strategy=IK_FAILURE_STRATEGY,
-        unit_conversion=TRAJECTORY_UNIT_CONVERSION,
-        trajectory_group=TRAJECTORY_GROUP,
-        coordinate_transform=COORDINATE_TRANSFORM,
-        start_time=TRAJECTORY_START_TIME,
-        end_time=TRAJECTORY_END_TIME,
-    )
+    return _pipeline.build_reference_generator_config(module_config())
 
 
-def load_model() -> tuple[mujoco.MjModel, mujoco.MjData]:
-    """Load MuJoCo model from MODEL_PATH."""
-    if MODEL_PATH is None:
+def load_model(
+    model_path: Optional[Path] = None,
+) -> tuple[mujoco.MjModel, mujoco.MjData]:
+    """Load a MuJoCo model (default: MODEL_PATH)."""
+    model_path = model_path or MODEL_PATH
+    if model_path is None:
         raise ValueError("MODEL_PATH must be set")
-    model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
-    data = mujoco.MjData(model)
-    return model, data
+    return _pipeline.load_model(model_path)
 
 
-def load_reference() -> ActuatorLengthReference:
-    """Load reference trajectory from REFERENCE_PATH."""
-    if REFERENCE_PATH is None:
+def load_reference(reference_path: Optional[Path] = None) -> ActuatorLengthReference:
+    """Load reference trajectory (default: REFERENCE_PATH)."""
+    reference_path = reference_path or REFERENCE_PATH
+    if reference_path is None:
         raise ValueError("REFERENCE_PATH must be set")
-    return ActuatorLengthReference.load(REFERENCE_PATH)
+    return ActuatorLengthReference.load(reference_path)
 
 
 def generate_reference(
@@ -1086,34 +888,7 @@ def generate_reference(
     data: mujoco.MjData,
 ) -> ActuatorLengthReference:
     """Generate reference trajectory from TRAJECTORY_PATH."""
-    if TRAJECTORY_PATH is None:
-        raise ValueError("TRAJECTORY_PATH must be set for reference generation")
-    if TRACKING_SITE is None:
-        raise ValueError("TRACKING_SITE must be set for reference generation")
-
-    ref_config = build_reference_generator_config()
-
-    if ACTUATOR_NAMES is not None:
-        generator = ActuatorLengthReferenceGenerator.from_actuator_names(
-            model, data, list(ACTUATOR_NAMES)
-        )
-    elif ACTUATOR_IDS is not None:
-        generator = ActuatorLengthReferenceGenerator(
-            model, data, actuator_ids=list(ACTUATOR_IDS)
-        )
-    else:
-        generator = ActuatorLengthReferenceGenerator.for_all_actuators(model, data)
-
-    reference = generator.from_trajectory(
-        trajectory_path=TRAJECTORY_PATH,
-        tracking_site=TRACKING_SITE,
-        config=ref_config,
-    )
-
-    tracker_config = build_tracker_config()
-    reference.set_tracker_config(tracker_config, tracking_site=TRACKING_SITE)
-
-    return reference
+    return _pipeline.generate_reference(module_config(), model, data)
 
 
 # =============================================================================
@@ -1126,223 +901,19 @@ def run_recording(
     data: Optional[mujoco.MjData] = None,
     reference: Optional[ActuatorLengthReference] = None,
 ) -> RecordingResult:
-    """Run simulation recording.
+    """Run simulation recording with the module-level settings.
 
     Supports resuming from a partial recording if RESUME_FROM_RECORDING is set.
     """
-    if VERBOSE:
-        logging.basicConfig(level=logging.DEBUG)
-    else:
-        logging.basicConfig(level=logging.INFO)
-
-    if SKIP_RECORDING_IF_EXISTS and RECORDING_OUTPUT_PATH.exists():
-        logger.info(f"Recording already exists: {RECORDING_OUTPUT_PATH}")
-        return RecordingResult(
-            output_path=RECORDING_OUTPUT_PATH, num_frames=0, sim_duration_s=0.0
-        )
-
-    if model is None or data is None:
-        model, data = load_model()
-
-    recording_config = build_recording_config(model_path=MODEL_PATH)
-
-    # Handle resume from existing recording
-    if RESUME_FROM_RECORDING is not None:
-        logger.info(f"Resuming from recording: {RESUME_FROM_RECORDING}")
-        return _run_recording_resume(model, data, recording_config)
-
-    if reference is None:
-        if REFERENCE_PATH is not None:
-            reference = load_reference()
-        elif TRAJECTORY_PATH is not None:
-            reference = generate_reference(model, data)
-        else:
-            raise ValueError("Either REFERENCE_PATH or TRAJECTORY_PATH must be set")
-
-    tracker_config = build_tracker_config()
-
-    duration = MAX_DURATION or reference.duration
-    total_steps = int(duration / model.opt.timestep)
-
-    # Apply start/end frame limits
-    start_step = RECORDING_START_FRAME
-    end_step = RECORDING_END_FRAME if RECORDING_END_FRAME is not None else total_steps
-    end_step = min(end_step, total_steps)  # Clamp to available steps
-
-    if start_step > 0:
-        logger.info(
-            f"Recording will start at step {start_step} "
-            f"({start_step * model.opt.timestep:.3f}s)"
-        )
-
-    logger.info(
-        f"Recording simulation: steps {start_step}-{end_step} of {total_steps} "
-        f"({(end_step - start_step) * model.opt.timestep:.2f}s)"
-    )
-
-    # Setup visualization if enabled
-    viewer = None
-    if VISUALIZE:
-        try:
-            import mujoco.viewer as mj_viewer
-
-            viewer = mj_viewer.launch_passive(model, data)
-            viewer.sync()
-            logger.info("Visualization enabled (simulation will run slower)")
-        except Exception as e:
-            logger.warning(f"Failed to start visualization: {e}")
-            viewer = None
-
-    # Calculate render interval for target framerate
-    render_interval = max(1, int(1.0 / (model.opt.timestep * VISUALIZE_FRAMERATE)))
-
-    with SimulationRecorder.from_reference(
-        model,
-        data,
-        reference,
-        recording_config,
-        tracker_config=tracker_config,
-        tracking_site=TRACKING_SITE,
-        actuator_ids=ACTUATOR_IDS,
-    ) as recorder:
-        for step in range(end_step):
-            mujoco.mj_step(model, data)
-
-            # Only record after start_step
-            if step >= start_step:
-                recorder.record_step()
-
-            # Update visualization
-            if viewer is not None and step % render_interval == 0:
-                viewer.sync()
-
-            if VERBOSE and step % 1000 == 0:
-                logger.debug(f"Step {step}/{end_step}")
-        result = recorder.result
-
-    # Close viewer
-    if viewer is not None:
-        viewer.close()
-
-    # Result is set inside context manager after finalize
-    if result is None:
-        result = recorder.result
-    assert result is not None
-    return result
-
-
-def _run_recording_resume(
-    model: mujoco.MjModel,
-    data: mujoco.MjData,
-    recording_config: RecordingConfig,
-) -> RecordingResult:
-    """Run recording resumed from existing recording.
-
-    Internal function called by run_recording when RESUME_FROM_RECORDING is set.
-    """
-    assert RESUME_FROM_RECORDING is not None
-
-    # Load reference to get remaining duration
-    reference = load_reference()
-    remaining_duration = reference.duration - data.time
-
-    if remaining_duration <= 0:
-        logger.info("Recording already complete - nothing to resume")
-        return RecordingResult(
-            output_path=recording_config.output_path,
-            num_frames=0,
-            sim_duration_s=0.0,
-        )
-
-    num_steps = int(remaining_duration / model.opt.timestep)
-    logger.info(f"Resuming for {remaining_duration:.2f}s ({num_steps} steps)")
-
-    # Setup visualization if enabled
-    viewer = None
-    if VISUALIZE:
-        try:
-            import mujoco.viewer as mj_viewer
-
-            viewer = mj_viewer.launch_passive(model, data)
-            viewer.sync()
-        except Exception as e:
-            logger.warning(f"Failed to start visualization: {e}")
-            viewer = None
-
-    render_interval = max(1, int(1.0 / (model.opt.timestep * VISUALIZE_FRAMERATE)))
-
-    with SimulationRecorder.resume_from_recording(
-        model,
-        data,
-        RESUME_FROM_RECORDING,
-        recording_config,
-        validate=VALIDATE_RESUME,
-    ) as recorder:
-        for step in range(num_steps):
-            mujoco.mj_step(model, data)
-            recorder.record_step()
-
-            if viewer is not None and step % render_interval == 0:
-                viewer.sync()
-
-            if VERBOSE and step % 1000 == 0:
-                logger.debug(f"Step {step}/{num_steps}")
-
-        result = recorder.result
-
-    if viewer is not None:
-        viewer.close()
-
-    if result is None:
-        result = recorder.result
-    assert result is not None
-    return result
+    return _pipeline.run_recording(module_config(), model, data, reference)
 
 
 def run_evaluation(
     model: Optional[mujoco.MjModel] = None,
     recording_path: Optional[Path] = None,
 ) -> EvaluationResults:
-    """Run evaluation on recorded simulation.
-
-    Computes configured metrics and adds metric configuration metadata
-    to the results for full reproducibility.
-    """
-    if VERBOSE:
-        logging.basicConfig(level=logging.DEBUG)
-    else:
-        logging.basicConfig(level=logging.INFO)
-
-    if (
-        SKIP_EVALUATION_IF_EXISTS
-        and EVALUATION_OUTPUT_PATH
-        and EVALUATION_OUTPUT_PATH.exists()
-    ):
-        logger.info(f"Evaluation already exists: {EVALUATION_OUTPUT_PATH}")
-        return EvaluationResults.load(EVALUATION_OUTPUT_PATH)
-
-    if model is None:
-        model, _ = load_model()
-
-    eval_config = build_evaluation_config(
-        recording_path=recording_path,
-        output_path=EVALUATION_OUTPUT_PATH,
-        model_path=MODEL_PATH,
-    )
-    logger.info(f"Evaluating recording: {eval_config.recording_path}")
-
-    runner = EvaluationRunner(model, eval_config)
-    results = runner.run()
-
-    # Add metric configuration metadata to results for reproducibility
-    results.metadata["metric_config"] = build_metric_config_metadata()
-
-    # Re-save results with updated metadata if output path is specified
-    if eval_config.output_path:
-        results.save(eval_config.output_path)
-
-    logger.info(results.summary())
-    return results
+    """Run evaluation on recorded simulation with the module-level settings."""
+    return _pipeline.run_evaluation(module_config(), model, recording_path)
 
 
 def run_pipeline(
@@ -1350,19 +921,8 @@ def run_pipeline(
     data: Optional[mujoco.MjData] = None,
     reference: Optional[ActuatorLengthReference] = None,
 ) -> tuple[RecordingResult, EvaluationResults | None]:
-    """Run complete record + evaluate pipeline."""
-    if model is None or data is None:
-        model, data = load_model()
-
-    recording_result = run_recording(model, data, reference)
-    evaluation_results = None
-
-    if SKIP_EVALUATION:
-        logger.info("Evaluation skipped.")
-    else:
-        evaluation_results = run_evaluation(model, recording_result.output_path)
-
-    return recording_result, evaluation_results
+    """Run complete record + evaluate pipeline with the module-level settings."""
+    return _pipeline.run_pipeline(module_config(), model, data, reference)
 
 
 def main():

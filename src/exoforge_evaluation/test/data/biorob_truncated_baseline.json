@@ -1,0 +1,702 @@
+{
+ "configs": {
+  "3_9_MPa_0_45": {
+   "metrics": {
+    "actuator_force": {
+     "max_force_N": 43.28536605834961,
+     "mean_force_N": 1.8401286602020264,
+     "p95_force_N": 16.91866683959961,
+     "p99_force_N": 37.33987045288086,
+     "per_actuator_max": {
+      "_anterior_digastric_left": 0.0,
+      "_anterior_digastric_right": 0.0,
+      "_anterior_mylohyoid_left": 0.0,
+      "_anterior_mylohyoid_right": 0.0,
+      "_anterior_temporalis_left": 0.0,
+      "_anterior_temporalis_right": 0.0,
+      "_deep_masseter_left": 0.0,
+      "_deep_masseter_right": 0.0,
+      "_geniohyoid_left": 0.0,
+      "_geniohyoid_right": 0.0,
+      "_inferior_lateral_pterygoid_left": 0.0,
+      "_inferior_lateral_pterygoid_right": 0.0,
+      "_medial_pterygoid_left": 0.0,
+      "_medial_pterygoid_right": 0.0,
+      "_medial_temporalis_left": 0.0,
+      "_medial_temporalis_right": 0.0,
+      "_posterior_mylohyoid_left": 0.0,
+      "_posterior_mylohyoid_right": 0.0,
+      "_posterior_temporalis_left": 0.0,
+      "_posterior_temporalis_right": 0.0,
+      "_superficial_masseter_left": 0.0,
+      "_superficial_masseter_right": 0.0,
+      "_superior_lateral_pterygoid_left": 0.0,
+      "_superior_lateral_pterygoid_right": 0.0,
+      "motor_close_left": 43.28536605834961,
+      "motor_close_right": 32.457313537597656,
+      "motor_open_left": 3.1639764308929443,
+      "motor_open_right": 0.8592588901519775
+     },
+     "std_force_N": 6.93225622177124
+    },
+    "actuator_force_selected_0": {
+     "max_force_N": 43.28536605834961,
+     "mean_force_N": 24.082962036132812,
+     "p95_force_N": 41.66205978393555,
+     "p99_force_N": 42.99862289428711,
+     "per_actuator_max": {
+      "motor_close_left": 43.28536605834961,
+      "motor_close_right": 32.457313537597656
+     },
+     "std_force_N": 11.68793773651123
+    },
+    "actuator_force_selected_1": {
+     "max_force_N": 3.1639764308929443,
+     "mean_force_N": 1.6788380146026611,
+     "p95_force_N": 3.0631961822509766,
+     "p99_force_N": 3.143838882446289,
+     "per_actuator_max": {
+      "motor_open_left": 3.1639764308929443,
+      "motor_open_right": 0.8592588901519775
+     },
+     "std_force_N": 0.8808262348175049
+    },
+    "actuator_force_selected_2": {
+     "max_force_N": 43.28536605834961,
+     "mean_force_N": 12.880901336669922,
+     "p95_force_N": 39.51453399658203,
+     "p99_force_N": 42.69734573364258,
+     "per_actuator_max": {
+      "motor_close_left": 43.28536605834961,
+      "motor_close_right": 32.457313537597656,
+      "motor_open_left": 3.1639764308929443,
+      "motor_open_right": 0.8592588901519775
+     },
+     "std_force_N": 13.934778213500977
+    },
+    "actuator_force_selected_3": {
+     "max_force_N": 0.0,
+     "mean_force_N": 0.0,
+     "p95_force_N": 0.0,
+     "p99_force_N": 0.0,
+     "per_actuator_max": {
+      "_anterior_digastric_left": 0.0,
+      "_anterior_digastric_right": 0.0,
+      "_anterior_mylohyoid_left": 0.0,
+      "_anterior_mylohyoid_right": 0.0,
+      "_anterior_temporalis_left": 0.0,
+      "_anterior_temporalis_right": 0.0,
+      "_deep_masseter_left": 0.0,
+      "_deep_masseter_right": 0.0,
+      "_geniohyoid_left": 0.0,
+      "_geniohyoid_right": 0.0,
+      "_inferior_lateral_pterygoid_left": 0.0,
+      "_inferior_lateral_pterygoid_right": 0.0,
+      "_medial_pterygoid_left": 0.0,
+      "_medial_pterygoid_right": 0.0,
+      "_medial_temporalis_left": 0.0,
+      "_medial_temporalis_right": 0.0,
+      "_posterior_mylohyoid_left": 0.0,
+      "_posterior_mylohyoid_right": 0.0,
+      "_posterior_temporalis_left": 0.0,
+      "_posterior_temporalis_right": 0.0,
+      "_superficial_masseter_left": 0.0,
+      "_superficial_masseter_right": 0.0,
+      "_superior_lateral_pterygoid_left": 0.0,
+      "_superior_lateral_pterygoid_right": 0.0
+     },
+     "std_force_N": 0.0
+    },
+    "comfort_score": {
+     "force_score": 0.0,
+     "pressure_score": 0.0,
+     "score": 20.0,
+     "uniformity_score": 100.0
+    },
+    "contact_force": {
+     "max_contacts_per_frame": 1296,
+     "max_friction_force": 56.497684478759766,
+     "max_normal_force": 197.7659912109375,
+     "max_total_friction_per_frame": 347.28059928201765,
+     "max_total_normal_per_frame": 1397.0943529261858,
+     "mean_contacts_per_frame": 609.1724137931035,
+     "mean_friction_force": 0.18030235171318054,
+     "mean_normal_force": 1.9967924356460571,
+     "mean_total_friction_per_frame": 109.83522142756132,
+     "mean_total_normal_per_frame": 1216.3908559858116,
+     "num_contacts": 17666,
+     "p95_friction_force": 0.42582419514656067,
+     "p95_normal_force": 1.5990447998046875,
+     "p99_friction_force": 3.6319432258605957,
+     "p99_normal_force": 79.0444107055664,
+     "std_friction_force": 1.5197561979293823,
+     "std_normal_force": 13.507165908813477
+    },
+    "deformation_energy": {
+     "max_energy_density_Jpm3": 1452451.171094439,
+     "mean_energy_density_Jpm3": 10895.025441811975,
+     "total_energy_J": 201.01561307217813
+    },
+    "edge_strain": {
+     "max_strain_%": 28.84120422729552,
+     "mean_abs_strain_%": 2.7428167574214632,
+     "min_strain_%": -12.658128155440874,
+     "p95_abs_strain_%": 7.595146685692515,
+     "p99_abs_strain_%": 11.19731228063931,
+     "std_strain_%": 3.850147406059859
+    },
+    "edge_stress": {
+     "max_stress_kPa": 1124.8069648645253,
+     "mean_abs_stress_kPa": 106.96985353943708,
+     "min_stress_kPa": -493.66699806219407,
+     "p95_abs_stress_kPa": 296.21072074200805,
+     "p99_abs_stress_kPa": 436.6951789449331,
+     "std_stress_kPa": 150.1557488363345
+    },
+    "element_strain": {
+     "max_von_mises_%": 86.3045047727756,
+     "mean_von_mises_%": 7.47475252718279,
+     "p95_von_mises_%": 20.773459026349315,
+     "p99_von_mises_%": 50.68449780680514,
+     "std_von_mises_%": 8.84887798289842
+    },
+    "element_stress": {
+     "max_von_mises_kPa": 3365.8756861382485,
+     "mean_von_mises_kPa": 291.5153485601288,
+     "p95_von_mises_kPa": 810.1649020276233,
+     "p99_von_mises_kPa": 1976.6954144654005,
+     "std_von_mises_kPa": 345.1062413330384
+    },
+    "ik_achievable_tracking_error": {
+     "kinematic_max_error_mm": 31.74756798634086,
+     "kinematic_mean_error_mm": 12.55353549731636,
+     "max_error_mm": 29.876387232343347,
+     "mean_error_mm": 12.28557456549781,
+     "p95_error_mm": 29.106748144303527,
+     "p99_error_mm": 29.68928503880038,
+     "std_error_mm": 9.282536393545017
+    },
+    "pressure_distribution": {
+     "aggregate_pressure_max": 5356.067815263733,
+     "aggregate_pressure_mean": 4515.7328873531,
+     "aggregate_pressure_p95": 5334.197579918045,
+     "aggregate_pressure_p99": 5350.452923011954,
+     "max_element_pressure": 227653.88692732094,
+     "mean_element_pressure": 15638.282815832154,
+     "n_active_elements": 821,
+     "p95_element_pressure": 112758.77766566402,
+     "p99_element_pressure": 146749.52552775733,
+     "region_contact_counts": {
+      "chin": 0,
+      "left_cheek": 0,
+      "neck": 0,
+      "other": 17624,
+      "right_cheek": 0
+     },
+     "region_forces": {
+      "chin": 0.0,
+      "left_cheek": 0.0,
+      "neck": 0.0,
+      "other": 0.0,
+      "right_cheek": 0.0
+     },
+     "region_pressures": {
+      "chin": 0.0,
+      "left_cheek": 0.0,
+      "neck": 0.0,
+      "other": 184861.26831400575,
+      "right_cheek": 0.0
+     },
+     "total_area": 0.018454493954777718,
+     "total_contacts_on_flex": 17624,
+     "total_elements": 1072,
+     "uniformity_index": 3.4716046424644538
+    },
+    "simulation_stability": {
+     "acceleration_stable": false,
+     "energy_ratio": 1.0,
+     "energy_stable": true,
+     "is_stable": false,
+     "max_acceleration": 2908.568603515625,
+     "max_velocity": 2.6066510677337646,
+     "n_warnings": 0,
+     "velocity_stable": true
+    },
+    "tracking_error": {
+     "max_error_mm": 3.5121543527472388,
+     "mean_error_mm": 3.445287457569625,
+     "p95_error_mm": 3.512091900937242,
+     "p99_error_mm": 3.5121447483090282,
+     "std_error_mm": 0.05921718984215077
+    }
+   },
+   "num_frames": 29
+  },
+  "3_9_MPa_0_45_all_act": {
+   "metrics": {
+    "actuator_force": {
+     "max_force_N": 48.68098068237305,
+     "mean_force_N": 9.547281265258789,
+     "p95_force_N": 32.4696044921875,
+     "p99_force_N": 44.8903694152832,
+     "per_actuator_max": {
+      "_anterior_digastric_left": 5.774251461029053,
+      "_anterior_digastric_right": 3.5297224521636963,
+      "_anterior_mylohyoid_left": 0.0,
+      "_anterior_mylohyoid_right": 2.8390259742736816,
+      "_anterior_temporalis_left": 32.270423889160156,
+      "_anterior_temporalis_right": 19.629804611206055,
+      "_deep_masseter_left": 19.6340274810791,
+      "_deep_masseter_right": 0.27705851197242737,
+      "_geniohyoid_left": 1.830327033996582,
+      "_geniohyoid_right": 1.9715580940246582,
+      "_inferior_lateral_pterygoid_left": 0.0,
+      "_inferior_lateral_pterygoid_right": 7.694074630737305,
+      "_medial_pterygoid_left": 3.70359206199646,
+      "_medial_pterygoid_right": 48.68098068237305,
+      "_medial_temporalis_left": 34.999637603759766,
+      "_medial_temporalis_right": 23.25233268737793,
+      "_posterior_mylohyoid_left": 0.0,
+      "_posterior_mylohyoid_right": 0.03755735978484154,
+      "_posterior_temporalis_left": 32.07061004638672,
+      "_posterior_temporalis_right": 18.530731201171875,
+      "_superficial_masseter_left": 22.989078521728516,
+      "_superficial_masseter_right": 11.944787979125977,
+      "_superior_lateral_pterygoid_left": 0.0,
+      "_superior_lateral_pterygoid_right": 0.0,
+      "motor_close_left": 39.29178237915039,
+      "motor_close_right": 33.201114654541016,
+      "motor_open_left": 3.8015682697296143,
+      "motor_open_right": 0.8602972626686096
+     },
+     "std_force_N": 11.638589859008789
+    },
+    "actuator_force_selected_0": {
+     "max_force_N": 39.29178237915039,
+     "mean_force_N": 23.459571838378906,
+     "p95_force_N": 37.94137954711914,
+     "p99_force_N": 39.04001235961914,
+     "per_actuator_max": {
+      "motor_close_left": 39.29178237915039,
+      "motor_close_right": 33.201114654541016
+     },
+     "std_force_N": 10.930607795715332
+    },
+    "actuator_force_selected_1": {
+     "max_force_N": 3.8015682697296143,
+     "mean_force_N": 1.9282317161560059,
+     "p95_force_N": 3.7224104404449463,
+     "p99_force_N": 3.795729398727417,
+     "per_actuator_max": {
+      "motor_open_left": 3.8015682697296143,
+      "motor_open_right": 0.8602972626686096
+     },
+     "std_force_N": 1.1516488790512085
+    },
+    "actuator_force_selected_2": {
+     "max_force_N": 39.29178237915039,
+     "mean_force_N": 12.693901062011719,
+     "p95_force_N": 36.2002067565918,
+     "p99_force_N": 38.781394958496094,
+     "per_actuator_max": {
+      "motor_close_left": 39.29178237915039,
+      "motor_close_right": 33.201114654541016,
+      "motor_open_left": 3.8015682697296143,
+      "motor_open_right": 0.8602972626686096
+     },
+     "std_force_N": 13.277872085571289
+    },
+    "actuator_force_selected_3": {
+     "max_force_N": 48.68098068237305,
+     "mean_force_N": 9.022843360900879,
+     "p95_force_N": 31.776180267333984,
+     "p99_force_N": 45.6371955871582,
+     "per_actuator_max": {
+      "_anterior_digastric_left": 5.774251461029053,
+      "_anterior_digastric_right": 3.5297224521636963,
+      "_anterior_mylohyoid_left": 0.0,
+      "_anterior_mylohyoid_right": 2.8390259742736816,
+      "_anterior_temporalis_left": 32.270423889160156,
+      "_anterior_temporalis_right": 19.629804611206055,
+      "_deep_masseter_left": 19.6340274810791,
+      "_deep_masseter_right": 0.27705851197242737,
+      "_geniohyoid_left": 1.830327033996582,
+      "_geniohyoid_right": 1.9715580940246582,
+      "_inferior_lateral_pterygoid_left": 0.0,
+      "_inferior_lateral_pterygoid_right": 7.694074630737305,
+      "_medial_pterygoid_left": 3.70359206199646,
+      "_medial_pterygoid_right": 48.68098068237305,
+      "_medial_temporalis_left": 34.999637603759766,
+      "_medial_temporalis_right": 23.25233268737793,
+      "_posterior_mylohyoid_left": 0.0,
+      "_posterior_mylohyoid_right": 0.03755735978484154,
+      "_posterior_temporalis_left": 32.07061004638672,
+      "_posterior_temporalis_right": 18.530731201171875,
+      "_superficial_masseter_left": 22.989078521728516,
+      "_superficial_masseter_right": 11.944787979125977,
+      "_superior_lateral_pterygoid_left": 0.0,
+      "_superior_lateral_pterygoid_right": 0.0
+     },
+     "std_force_N": 11.257176399230957
+    },
+    "comfort_score": {
+     "force_score": 0.0,
+     "pressure_score": 0.0,
+     "score": 20.0,
+     "uniformity_score": 100.0
+    },
+    "contact_force": {
+     "max_contacts_per_frame": 1296,
+     "max_friction_force": 56.557640075683594,
+     "max_normal_force": 197.87005615234375,
+     "max_total_friction_per_frame": 358.08211258290976,
+     "max_total_normal_per_frame": 1496.3705304936448,
+     "mean_contacts_per_frame": 575.2068965517242,
+     "mean_friction_force": 0.2061653435230255,
+     "mean_normal_force": 2.229501962661743,
+     "mean_total_friction_per_frame": 118.58773206799974,
+     "mean_total_normal_per_frame": 1282.4249035328185,
+     "num_contacts": 16681,
+     "p95_friction_force": 0.5351709127426147,
+     "p95_normal_force": 3.159417152404785,
+     "p99_friction_force": 4.316956520080566,
+     "p99_normal_force": 79.3844985961914,
+     "std_friction_force": 1.586002230644226,
+     "std_normal_force": 13.95820426940918
+    },
+    "deformation_energy": {
+     "max_energy_density_Jpm3": 1482244.6762279882,
+     "mean_energy_density_Jpm3": 12766.142290216125,
+     "total_energy_J": 235.53813001538666
+    },
+    "edge_strain": {
+     "max_strain_%": 28.84500851000344,
+     "mean_abs_strain_%": 2.9305383331330557,
+     "min_strain_%": -13.114789311045394,
+     "p95_abs_strain_%": 7.807871024753127,
+     "p99_abs_strain_%": 11.545288637402203,
+     "std_strain_%": 4.075111356653302
+    },
+    "edge_stress": {
+     "max_stress_kPa": 1124.9553318901342,
+     "mean_abs_stress_kPa": 114.29099499218918,
+     "min_stress_kPa": -511.4767831307704,
+     "p95_abs_stress_kPa": 304.506969965372,
+     "p99_abs_stress_kPa": 450.2662568586859,
+     "std_stress_kPa": 158.9293429094788
+    },
+    "element_strain": {
+     "max_von_mises_%": 87.18517505795992,
+     "mean_von_mises_%": 8.091192517798763,
+     "p95_von_mises_%": 22.173760355187053,
+     "p99_von_mises_%": 50.10619005218657,
+     "std_von_mises_%": 9.00386896094753
+    },
+    "element_stress": {
+     "max_von_mises_kPa": 3400.2218272604373,
+     "mean_von_mises_kPa": 315.5565081941518,
+     "p95_von_mises_kPa": 864.776653852295,
+     "p99_von_mises_kPa": 1954.1414120352763,
+     "std_von_mises_kPa": 351.1508894769537
+    },
+    "ik_achievable_tracking_error": {
+     "kinematic_max_error_mm": 31.74756798634086,
+     "kinematic_mean_error_mm": 12.55353549731636,
+     "max_error_mm": 30.05487886692033,
+     "mean_error_mm": 12.295827857921013,
+     "p95_error_mm": 29.223986589879704,
+     "p99_error_mm": 29.854744833738817,
+     "std_error_mm": 9.352301963256876
+    },
+    "pressure_distribution": {
+     "aggregate_pressure_max": 8539.736120018337,
+     "aggregate_pressure_mean": 7218.459178460036,
+     "aggregate_pressure_p95": 8527.599206353532,
+     "aggregate_pressure_p99": 8539.195768230846,
+     "max_element_pressure": 392111.7801366685,
+     "mean_element_pressure": 27189.760945648668,
+     "n_active_elements": 818,
+     "p95_element_pressure": 215764.9624884472,
+     "p99_element_pressure": 278037.6138527312,
+     "region_contact_counts": {
+      "chin": 0,
+      "left_cheek": 0,
+      "neck": 0,
+      "other": 16623,
+      "right_cheek": 0
+     },
+     "region_forces": {
+      "chin": 0.0,
+      "left_cheek": 0.0,
+      "neck": 0.0,
+      "other": 0.0,
+      "right_cheek": 0.0
+     },
+     "region_pressures": {
+      "chin": 0.0,
+      "left_cheek": 0.0,
+      "neck": 0.0,
+      "other": 300168.54719401425,
+      "right_cheek": 0.0
+     },
+     "total_area": 0.018454503268003464,
+     "total_contacts_on_flex": 16623,
+     "total_elements": 1072,
+     "uniformity_index": 3.872443180062575
+    },
+    "simulation_stability": {
+     "acceleration_stable": false,
+     "energy_ratio": 1.0,
+     "energy_stable": true,
+     "is_stable": false,
+     "max_acceleration": 2814.11376953125,
+     "max_velocity": 2.650311231613159,
+     "n_warnings": 0,
+     "velocity_stable": true
+    },
+    "tracking_error": {
+     "max_error_mm": 3.3633223426495107,
+     "mean_error_mm": 3.2760837078682306,
+     "p95_error_mm": 3.3503797367022647,
+     "p99_error_mm": 3.3613208520245665,
+     "std_error_mm": 0.03556430991746073
+    }
+   },
+   "num_frames": 29
+  },
+  "3_9_MPa_0_45_only_muscle": {
+   "metrics": {
+    "actuator_force": {
+     "max_force_N": 48.724815368652344,
+     "mean_force_N": 8.211795806884766,
+     "p95_force_N": 32.80161666870117,
+     "p99_force_N": 45.432010650634766,
+     "per_actuator_max": {
+      "_anterior_digastric_left": 5.879006385803223,
+      "_anterior_digastric_right": 3.501969575881958,
+      "_anterior_mylohyoid_left": 0.0,
+      "_anterior_mylohyoid_right": 2.8713114261627197,
+      "_anterior_temporalis_left": 34.319332122802734,
+      "_anterior_temporalis_right": 20.62816047668457,
+      "_deep_masseter_left": 20.34713363647461,
+      "_deep_masseter_right": 0.48800039291381836,
+      "_geniohyoid_left": 1.8376612663269043,
+      "_geniohyoid_right": 1.9820574522018433,
+      "_inferior_lateral_pterygoid_left": 0.0,
+      "_inferior_lateral_pterygoid_right": 6.5095295906066895,
+      "_medial_pterygoid_left": 5.636317729949951,
+      "_medial_pterygoid_right": 48.724815368652344,
+      "_medial_temporalis_left": 36.45246505737305,
+      "_medial_temporalis_right": 24.477527618408203,
+      "_posterior_mylohyoid_left": 0.0,
+      "_posterior_mylohyoid_right": 0.039382632821798325,
+      "_posterior_temporalis_left": 32.998130798339844,
+      "_posterior_temporalis_right": 19.671817779541016,
+      "_superficial_masseter_left": 25.221160888671875,
+      "_superficial_masseter_right": 12.316435813903809,
+      "_superior_lateral_pterygoid_left": 0.0,
+      "_superior_lateral_pterygoid_right": 0.0,
+      "motor_close_left": 1.1536219120025635,
+      "motor_close_right": 1.1535271406173706,
+      "motor_open_left": 0.85926353931427,
+      "motor_open_right": 0.8602014780044556
+     },
+     "std_force_N": 11.229068756103516
+    },
+    "actuator_force_selected_0": {
+     "max_force_N": 1.1536219120025635,
+     "mean_force_N": 1.1492063999176025,
+     "p95_force_N": 1.1535025835037231,
+     "p99_force_N": 1.153567910194397,
+     "per_actuator_max": {
+      "motor_close_left": 1.1536219120025635,
+      "motor_close_right": 1.1535271406173706
+     },
+     "std_force_N": 0.005119284149259329
+    },
+    "actuator_force_selected_1": {
+     "max_force_N": 0.8602014780044556,
+     "mean_force_N": 0.8587250113487244,
+     "p95_force_N": 0.8601436018943787,
+     "p99_force_N": 0.8601914644241333,
+     "per_actuator_max": {
+      "motor_open_left": 0.85926353931427,
+      "motor_open_right": 0.8602014780044556
+     },
+     "std_force_N": 0.0009500297019258142
+    },
+    "actuator_force_selected_2": {
+     "max_force_N": 1.1536219120025635,
+     "mean_force_N": 1.0039657354354858,
+     "p95_force_N": 1.1533976793289185,
+     "p99_force_N": 1.1535261869430542,
+     "per_actuator_max": {
+      "motor_close_left": 1.1536219120025635,
+      "motor_close_right": 1.1535271406173706,
+      "motor_open_left": 0.85926353931427,
+      "motor_open_right": 0.8602014780044556
+     },
+     "std_force_N": 0.14528734982013702
+    },
+    "actuator_force_selected_3": {
+     "max_force_N": 48.724815368652344,
+     "mean_force_N": 9.413100242614746,
+     "p95_force_N": 33.36035919189453,
+     "p99_force_N": 46.00178527832031,
+     "per_actuator_max": {
+      "_anterior_digastric_left": 5.879006385803223,
+      "_anterior_digastric_right": 3.501969575881958,
+      "_anterior_mylohyoid_left": 0.0,
+      "_anterior_mylohyoid_right": 2.8713114261627197,
+      "_anterior_temporalis_left": 34.319332122802734,
+      "_anterior_temporalis_right": 20.62816047668457,
+      "_deep_masseter_left": 20.34713363647461,
+      "_deep_masseter_right": 0.48800039291381836,
+      "_geniohyoid_left": 1.8376612663269043,
+      "_geniohyoid_right": 1.9820574522018433,
+      "_inferior_lateral_pterygoid_left": 0.0,
+      "_inferior_lateral_pterygoid_right": 6.5095295906066895,
+      "_medial_pterygoid_left": 5.636317729949951,
+      "_medial_pterygoid_right": 48.724815368652344,
+      "_medial_temporalis_left": 36.45246505737305,
+      "_medial_temporalis_right": 24.477527618408203,
+      "_posterior_mylohyoid_left": 0.0,
+      "_posterior_mylohyoid_right": 0.039382632821798325,
+      "_posterior_temporalis_left": 32.998130798339844,
+      "_posterior_temporalis_right": 19.671817779541016,
+      "_superficial_masseter_left": 25.221160888671875,
+      "_superficial_masseter_right": 12.316435813903809,
+      "_superior_lateral_pterygoid_left": 0.0,
+      "_superior_lateral_pterygoid_right": 0.0
+     },
+     "std_force_N": 11.704779624938965
+    },
+    "comfort_score": {
+     "force_score": 0.0,
+     "pressure_score": 0.0,
+     "score": 20.0,
+     "uniformity_score": 100.0
+    },
+    "contact_force": {
+     "max_contacts_per_frame": 1298,
+     "max_friction_force": 58.0354118347168,
+     "max_normal_force": 197.15528869628906,
+     "max_total_friction_per_frame": 373.664720620618,
+     "max_total_normal_per_frame": 1463.6406386630097,
+     "mean_contacts_per_frame": 551.1379310344828,
+     "mean_friction_force": 0.2269171178340912,
+     "mean_normal_force": 2.298933267593384,
+     "mean_total_friction_per_frame": 125.06263328234363,
+     "mean_total_normal_per_frame": 1267.0294182471573,
+     "num_contacts": 15983,
+     "p95_friction_force": 0.5213534832000732,
+     "p95_normal_force": 3.645033836364746,
+     "p99_friction_force": 5.007099151611328,
+     "p99_normal_force": 79.9149169921875,
+     "std_friction_force": 1.736415147781372,
+     "std_normal_force": 14.268928527832031
+    },
+    "deformation_energy": {
+     "max_energy_density_Jpm3": 2019399.8622289326,
+     "mean_energy_density_Jpm3": 12723.984547858752,
+     "total_energy_J": 234.7603104067069
+    },
+    "edge_strain": {
+     "max_strain_%": 29.01528019499372,
+     "mean_abs_strain_%": 2.8955119351956116,
+     "min_strain_%": -13.086515121858502,
+     "p95_abs_strain_%": 7.52614017668393,
+     "p99_abs_strain_%": 10.890128407221228,
+     "std_strain_%": 3.9851287444039634
+    },
+    "edge_stress": {
+     "max_stress_kPa": 1131.5959276047552,
+     "mean_abs_stress_kPa": 112.92496547262888,
+     "min_stress_kPa": -510.3740897524816,
+     "p95_abs_stress_kPa": 293.5194668906733,
+     "p99_abs_stress_kPa": 424.71500788162797,
+     "std_stress_kPa": 155.42002103175457
+    },
+    "element_strain": {
+     "max_von_mises_%": 101.76392646404295,
+     "mean_von_mises_%": 8.07782166239959,
+     "p95_von_mises_%": 22.965569301714446,
+     "p99_von_mises_%": 52.90715847792622,
+     "std_von_mises_%": 9.542028339330455
+    },
+    "element_stress": {
+     "max_von_mises_kPa": 3968.793132097675,
+     "mean_von_mises_kPa": 315.035044833584,
+     "p95_von_mises_kPa": 895.6572027668633,
+     "p99_von_mises_kPa": 2063.3791806391228,
+     "std_von_mises_kPa": 372.13910523388773
+    },
+    "ik_achievable_tracking_error": {
+     "kinematic_max_error_mm": 31.74758849520621,
+     "kinematic_mean_error_mm": 12.553538407167874,
+     "max_error_mm": 30.025466076626063,
+     "mean_error_mm": 12.291317601969146,
+     "p95_error_mm": 29.214353118754676,
+     "p99_error_mm": 29.829989439470438,
+     "std_error_mm": 9.343930950974972
+    },
+    "pressure_distribution": {
+     "aggregate_pressure_max": 8922.73086776047,
+     "aggregate_pressure_mean": 7335.542575142361,
+     "aggregate_pressure_p95": 8702.999773013657,
+     "aggregate_pressure_p99": 8876.496591853767,
+     "max_element_pressure": 452415.7549473837,
+     "mean_element_pressure": 31780.79563426158,
+     "n_active_elements": 863,
+     "p95_element_pressure": 248974.9559822499,
+     "p99_element_pressure": 319033.2502894916,
+     "region_contact_counts": {
+      "chin": 0,
+      "left_cheek": 0,
+      "neck": 0,
+      "other": 15925,
+      "right_cheek": 0
+     },
+     "region_forces": {
+      "chin": 0.0,
+      "left_cheek": 0.0,
+      "neck": 0.0,
+      "other": 0.0,
+      "right_cheek": 0.0
+     },
+     "region_pressures": {
+      "chin": 0.0,
+      "left_cheek": 0.0,
+      "neck": 0.0,
+      "other": 306865.62901585916,
+      "right_cheek": 0.0
+     },
+     "total_area": 0.018453605473041534,
+     "total_contacts_on_flex": 15925,
+     "total_elements": 1072,
+     "uniformity_index": 4.201495924794479
+    },
+    "simulation_stability": {
+     "acceleration_stable": false,
+     "energy_ratio": 1.0,
+     "energy_stable": true,
+     "is_stable": false,
+     "max_acceleration": 3247.403076171875,
+     "max_velocity": 2.960358142852783,
+     "n_warnings": 0,
+     "velocity_stable": true
+    },
+    "tracking_error": {
+     "max_error_mm": 3.3634495543260776,
+     "mean_error_mm": 3.29432437409031,
+     "p95_error_mm": 3.3516522814245873,
+     "p99_error_mm": 3.3616271966616393,
+     "std_error_mm": 0.03220360873998975
+    }
+   },
+   "num_frames": 29
+  }
+ },
+ "description": "BioRob 2026 truncated-run regression baseline (first 1000 simulation steps = 30 ms at timestep 3e-5; ~29 recorded frames). Generated with the unmodified origin/main code (commit f4d76c7): biorob_2026.run.apply_config(name, overrides) + record_and_evaluate.run_pipeline(), with RECORDING_END_FRAME=1000 and the two settings recorded in the paper results JSONs but missing from the origin/main configs: PRESSURE_FORCE_PERCENTILE_CAP=95.0 and ACTUATOR_FORCE_SELECTED_ACTUATORS with '_'-prefixed muscle names. Values are the aggregated metric values.",
+ "recording_end_frame": 1000
+}

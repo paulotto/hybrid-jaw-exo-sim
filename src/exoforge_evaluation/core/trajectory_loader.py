@@ -18,15 +18,18 @@ Components:
         - num_frames: Number of trajectory frames
 
     TrajectoryLoader: HDF5 trajectory file loader
-        - Wraps jts.helper.load_hdf5_transformations()
+        - Reads JTS HDF5 files with h5py (jaw-tracking-system not required)
+        - Uses jts.helper.load_hdf5_transformations() if requested/installed
         - Handles unit conversion (mm -> m)
         - Supports loading multiple trajectories
 
+    load_jts_hdf5: Plain h5py reader for JTS HDF5 files.
+
 HDF5 Format (from jaw-tracking-system):
-    /group_name/
-        translations: (N, 3) float64, millimeters
-        rotations: (N, 3, 3) or (N, 4) float64, rotation matrices or quaternions
-        sample_rate: float64, Hz
+    /group_name/  (e.g. T_model_origin_mand_landmark_t[_smooth])
+        translations: (N, 3) float64 dataset (unit in group attr "unit")
+        rotations: (N, 4) quaternions [w, x, y, z] or (N, 3, 3) matrices
+        attrs: sample_rate (Hz), unit, metadata, config
 
 Usage:
     # Load trajectory
@@ -42,8 +45,8 @@ Usage:
     result = solver.solve(traj_target)
 
 Dependencies:
-    - numpy
-    - jaw-tracking-system (optional, for HDF5 loading)
+    - numpy, h5py, scipy
+    - jaw-tracking-system (optional; used only with backend="jts")
 
 Author: Paul-Otto Müller
 License: Apache-2.0
@@ -51,19 +54,86 @@ License: Apache-2.0
 
 from __future__ import annotations
 
+import importlib.util
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Union
+from typing import Any, Literal, Optional, Union
 
+import h5py
 import numpy as np
 
-# Optional: jaw tracking system for HDF5 loading
-try:
-    import jts.helper as jts_helper
+#: Whether jaw-tracking-system is installed (imported lazily when used).
+HAS_JTS = importlib.util.find_spec("jts") is not None
 
-    HAS_JTS = True
-except ImportError:
-    HAS_JTS = False
+Backend = Literal["auto", "h5py", "jts"]
+
+
+def load_jts_hdf5(
+    filepath: Union[str, Path],
+    group_name: Optional[str] = None,
+    as_matrices: bool = True,
+) -> dict[str, dict[str, Any]]:
+    """Read a JTS trajectory HDF5 file with h5py only.
+
+    Mirrors ``jts.helper.load_hdf5_transformations`` for the fields used here
+    (``translations``, ``rotations``, ``sample_rate``, ``unit``,
+    ``metadata``).
+
+    Args:
+        filepath: Path to the HDF5 file.
+        group_name: Group to read (None = all groups, in h5py key order).
+        as_matrices: Convert (N, 4) wxyz quaternions to (N, 3, 3) matrices.
+
+    Returns:
+        ``{group_name: {"translations", "rotations", "sample_rate", "unit",
+        "metadata"}}``.
+
+    Raises:
+        FileNotFoundError: If the file does not exist.
+        KeyError: If ``group_name`` is not in the file.
+        ValueError: If a group lacks ``translations`` or ``rotations``.
+    """
+    filepath = Path(filepath)
+    if not filepath.exists():
+        raise FileNotFoundError(f"HDF5 file not found: {filepath}")
+
+    results: dict[str, dict[str, Any]] = {}
+    with h5py.File(filepath, "r") as f:
+        if group_name is not None and group_name not in f:
+            raise KeyError(
+                f"Group '{group_name}' not found in {filepath}. "
+                f"Available: {list(f.keys())}"
+            )
+        group_names = [group_name] if group_name else list(f.keys())
+
+        for gname in group_names:
+            group = f[gname]
+            if not isinstance(group, h5py.Group):
+                continue
+            for required in ("translations", "rotations"):
+                if required not in group:
+                    raise ValueError(
+                        f"Group '{gname}' does not contain '{required}' dataset"
+                    )
+
+            translations = np.asarray(group["translations"][:])
+            rotations = np.asarray(group["rotations"][:])
+            if as_matrices and rotations.ndim == 2 and rotations.shape[1] == 4:
+                from scipy.spatial.transform import Rotation
+
+                # JTS stores scalar-first [w, x, y, z]; scipy wants [x, y, z, w]
+                rotations = Rotation.from_quat(rotations[:, [1, 2, 3, 0]]).as_matrix()
+
+            sample_rate = group.attrs.get("sample_rate", f.attrs.get("sample_rate"))
+            results[gname] = {
+                "translations": translations,
+                "rotations": rotations,
+                "sample_rate": sample_rate,
+                "unit": group.attrs.get("unit", "mm"),
+                "metadata": group.attrs.get("metadata", ""),
+            }
+
+    return results
 
 
 @dataclass
@@ -93,7 +163,7 @@ class TrajectoryData:
 class TrajectoryLoader:
     """Load jaw trajectories from HDF5 files.
 
-    Wraps jts.helper functions for HDF5 trajectory loading.
+    Reads JTS HDF5 files with h5py; jaw-tracking-system is not required.
 
     Example:
         loader = TrajectoryLoader()
@@ -101,18 +171,39 @@ class TrajectoryLoader:
         print(f"Loaded {traj.num_frames} frames at {traj.sample_rate} Hz")
     """
 
-    def __init__(self, unit_conversion: float = 0.001):
+    def __init__(self, unit_conversion: float = 0.001, backend: Backend = "auto"):
         """Initialize loader.
 
         Args:
             unit_conversion: Scale factor for translations (default: mm -> m).
+            backend: "h5py" (built-in reader), "jts" (jaw-tracking-system's
+                loader, must be installed) or "auto" (jts if installed, else
+                h5py). Both read the same data.
+
+        Raises:
+            ImportError: If backend="jts" and jaw-tracking-system is missing.
         """
-        if not HAS_JTS:
+        if backend not in ("auto", "h5py", "jts"):
+            raise ValueError(f"Unknown backend: {backend!r}")
+        if backend == "jts" and not HAS_JTS:
             raise ImportError(
                 "jaw-tracking-system package not found. "
-                "Install with: pip install jaw-tracking-system"
+                "Install with: pip install jaw-tracking-system, "
+                "or use backend='h5py'."
             )
         self.unit_conversion = unit_conversion
+        self.backend: Backend = backend
+
+    def _read(
+        self, filepath: Path, group_name: Optional[str], as_matrices: bool
+    ) -> dict[str, dict[str, Any]]:
+        if self.backend == "jts" or (self.backend == "auto" and HAS_JTS):
+            import jts.helper as jts_helper
+
+            return jts_helper.load_hdf5_transformations(
+                filepath, group_name=group_name, as_matrices=as_matrices
+            )
+        return load_jts_hdf5(filepath, group_name=group_name, as_matrices=as_matrices)
 
     def load(
         self,
@@ -132,9 +223,7 @@ class TrajectoryLoader:
         """
         filepath = Path(filepath)
 
-        data = jts_helper.load_hdf5_transformations(
-            filepath, group_name=group_name, as_matrices=as_matrices
-        )
+        data = self._read(filepath, group_name, as_matrices)
 
         # Get first group if not specified
         if group_name is None:

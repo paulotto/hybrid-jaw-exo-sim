@@ -53,6 +53,7 @@ Version: 0.1.0 | License: Apache-2.0
 - [Package layout](#package-layout)
 - [Documentation](#documentation)
 - [Tests and integrity](#tests-and-integrity)
+- [Changes](#changes)
 - [Citation](#citation)
 - [License](#license)
 - [Partial Funding](#partial-funding)
@@ -76,8 +77,8 @@ Optional extras:
 
 | Extra                         | Purpose                                                               |
 | ----------------------------- | --------------------------------------------------------------------- |
-| `playback`                    | Qt video-player UI for `playback_simulation`                          |
-| `jts` / `jaw-tracking-system` | Only if regenerating Cartesian trajectories from raw optical tracking |
+| `playback`                    | Qt video-player UI for `playback_simulation` (incl. `pyvistaqt` metric viewer) |
+| `jts` / `jaw-tracking-system` | Only if regenerating Cartesian trajectories from raw optical tracking; JTS H5 files are read with h5py without it |
 | `dev`                         | pytest and related test tooling                                       |
 
 ## Install
@@ -262,20 +263,20 @@ Programmatic API (same package as in the evaluation docs / tutorials):
 from pathlib import Path
 from exoforge_control.tracking import ReferenceGeneratorConfig
 from exoforge_evaluation.scripts.validate_actuator_tracking import (
-    TrackingValidationConfig,
+    ValidationConfig,
     validate_actuator_tracking,
 )
 
-config = TrackingValidationConfig(
+config = ValidationConfig(
     model_path=Path("assets/mjcf/exoskeleton/jaw/jaw_exo_model_rigid_skin_sep_compiled_wo_flex.xml"),
     trajectory_path=Path("data/jaw/jaw_motion_pm_sub.h5"),
-    site_name="_incisal_point",
+    tracking_site="_incisal_point",
     reference_config=ReferenceGeneratorConfig(
-        max_iterations=500,
-        tolerance=1e-4,
-        damping=1e-4,
+        ik_max_iterations=500,
+        ik_tolerance=1e-4,
+        ik_damping=1e-4,
     ),
-    save_reference_path=Path("data/jaw/my_reference.h5"),
+    reference_output_path=Path("data/jaw/my_reference.h5"),
 )
 results = validate_actuator_tracking(config)
 print(f"IK success rate: {results.ik_success_rate * 100:.1f}%")
@@ -313,7 +314,48 @@ Outputs (created under `data/jaw/`):
 - `sim_recording/simulation_recording_jaw_exo_<config>.npz`
 - `evaluation_results/evaluation_results_jaw_exo_<config>.json`
 
-Thin wrappers: `scripts/biorob_2026/`. Equivalent low-level API: configure `exoforge_evaluation.scripts.record_and_evaluate` module variables, then call `run_pipeline()` (see [scripts.md](src/exoforge_evaluation/docs/scripts.md#record_and_evaluate)).
+Thin wrappers: `scripts/biorob_2026/`. The same settings can be applied to another model with the same site/joint/actuator names (e.g. a subject-specific exoskeleton model):
+
+```bash
+python -m exoforge_evaluation.scripts.biorob_2026.run --config 3_9_MPa_0_45 \
+    --model subject.xml --fk-model subject_wo_flex.xml \
+    --reference subject_ref.h5 --output-dir out/ --max-duration 2.0
+```
+
+### Library API
+
+`exoforge_evaluation.pipeline` runs reference generation (DLS-IK), PID tracking, recording and evaluation from one explicit `PipelineConfig` (no module state):
+
+```python
+from pathlib import Path
+from exoforge_evaluation.pipeline import PipelineConfig, run_pipeline
+from exoforge_evaluation.scripts.biorob_2026 import get_pipeline_config
+
+# Paper configuration on another model
+config = get_pipeline_config(
+    "3_9_MPa_0_45",
+    model_path="subject.xml",
+    fk_model_path="subject_wo_flex.xml",  # optional flex-free variant for IK/FK
+    output_dir="out/",
+    max_duration=2.0,
+)
+
+# Or from scratch: generate the reference from a JTS trajectory H5
+config = PipelineConfig(
+    model_path=Path("subject.xml"),
+    recording_output_path=Path("out/rec.npz"),
+    evaluation_output_path=Path("out/results.json"),
+    trajectory_path=Path("data/jaw/jaw_motion_pm_sub.h5"),
+    reference_output_path=Path("out/reference.h5"),
+    ik_model_path=Path("subject_wo_flex.xml"),
+    actuator_names=["motor_close_left", "motor_close_right",
+                    "motor_open_left", "motor_open_right"],
+    pid_kp=200.0, pid_ki=50.0, pid_kd=20.0,
+)
+recording, results = run_pipeline(config)
+```
+
+Actuators of a reference are matched to the model **by name** (IDs only if a reference stores no names), and site/joint/actuator names are accepted with or without the `_` attach prefix (`incisal_point` / `_incisal_point`, `tmj_*` / `_tmj_*`). The legacy interface—setting `exoforge_evaluation.scripts.record_and_evaluate` module variables and calling `run_pipeline()`—still works (see [scripts.md](src/exoforge_evaluation/docs/scripts.md#record_and_evaluate)).
 
 ---
 
@@ -426,6 +468,22 @@ Package-level docs (install, API, tutorials, testing):
 python tools/check_release_integrity.py
 pytest -m "not slow"
 ```
+
+`pytest -m slow -k biorob_regression` re-runs three paper configurations for the first 1000 simulation steps (~40 s each) and compares every metric with a baseline from the original release code. A full paper run (21.4 s simulated) takes about 5 h per configuration, so it is not part of the test suite; `test_pipeline_api.py` checks that the configurations match the settings stored in the paper results JSONs.
+
+## Changes
+
+### `jawgen-integration` branch
+
+Use hybrid-jaw-exo-sim as a library for externally generated exoskeleton models. BioRob 2026 results are unchanged (see Tests).
+
+- **Library pipeline API**: `exoforge_evaluation.pipeline` with `PipelineConfig` and `run_pipeline(config)` / `run_recording(config)` / `run_evaluation(config)` / `generate_reference(config)`. `record_and_evaluate` module variables and `biorob_2026.run --config` work on top of it; `biorob_2026.get_pipeline_config(name, model_path=..., reference_path=..., fk_model_path=..., output_dir=..., **overrides)` and new CLI flags `--model`, `--fk-model`, `--reference`, `--output-dir`, `--max-duration`.
+- **Name-based actuator selection**: `ActuatorLengthTracker.from_reference` / `SimulationRecorder.from_reference` select actuators by the reference's `actuator_names` (new `ActuatorLengthReference.resolve_actuator_ids(model)`); stored IDs are only a fallback. Optional `actuator_names=` / `actuator_ids=` must match the reference, else a `ValueError` names the mismatch.
+- **`_` prefix tolerance** (`exoforge_control.model_names`): sites, joints and actuators are found as `name` or `_name` in IK targets/solver, tracker, `SiteFilter`, `JointFilter`, `ActuatorFilter` and the tracking-error/ROM defaults (ROM now finds `_tmj_*` joints by default).
+- **`jaw-tracking-system` optional**: `TrajectoryLoader` reads JTS H5 files with h5py (`load_jts_hdf5`); `backend="jts"` still uses the JTS loader.
+- **Reference generation** runs IK on a scratch `MjData` (previously the simulation started from the last IK pose) and on `ik_model_path` when set.
+- **BioRob configs** now set the two settings stored in the paper results that the release configs lacked: `pressure_distribution` `force_percentile_cap=95.0`, and `_`-prefixed muscle names for `actuator_force_selected_3` (was empty).
+- `pyvistaqt` added to the `playback` extra; README validation example uses the actual `ValidationConfig` API.
 
 ## Citation
 

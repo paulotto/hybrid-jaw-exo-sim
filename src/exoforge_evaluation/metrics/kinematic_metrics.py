@@ -94,6 +94,7 @@ import mujoco
 import numpy as np
 from numpy.typing import NDArray
 
+from exoforge_control.model_names import find_id, find_incisal_site, find_name
 from exoforge_evaluation.core.base_metric import (
     BaseMetric,
     MetricResult,
@@ -156,6 +157,13 @@ class JointFilter:
         joint_names = []
         qpos_indices = []
 
+        # Exact names, or their "_"-prefixed / unprefixed variant
+        wanted_names = {
+            resolved
+            for n in self.names
+            if (resolved := find_name(model, mujoco.mjtObj.mjOBJ_JOINT, n))
+        }
+
         for jid in range(model.njnt):
             name = (
                 mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, jid)
@@ -168,7 +176,7 @@ class JointFilter:
             if self.filter_type == JointFilterType.ALL:
                 matched = True
             elif self.filter_type == JointFilterType.NAMES:
-                if name in self.names:
+                if name in wanted_names:
                     matched = True
             elif self.filter_type == JointFilterType.PREFIX:
                 for prefix in self.prefixes:
@@ -245,13 +253,20 @@ class SiteFilter:
         site_ids = []
         site_names = []
 
+        # Exact names, or their "_"-prefixed / unprefixed variant
+        wanted_names = {
+            resolved
+            for n in self.names
+            if (resolved := find_name(model, mujoco.mjtObj.mjOBJ_SITE, n))
+        }
+
         for sid in range(model.nsite):
             name = (
                 mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_SITE, sid) or f"site_{sid}"
             )
 
             matched = False
-            if name in self.names:
+            if name in wanted_names:
                 matched = True
             for prefix in self.prefixes:
                 if name.startswith(prefix) or prefix.lower() in name.lower():
@@ -380,13 +395,11 @@ class ROMMetric(BaseMetric):
         if site_filter is not None:
             self.site_ids, self.site_names = site_filter.get_matching_sites(model)
         else:
-            # Try default site
-            default_id = mujoco.mj_name2id(
-                model, mujoco.mjtObj.mjOBJ_SITE, self.DEFAULT_SITE_NAME
-            )
-            if default_id >= 0:
-                self.site_ids = [default_id]
-                self.site_names = [self.DEFAULT_SITE_NAME]
+            # Try default site (_incisal_point or incisal_point)
+            incisal = find_incisal_site(model)
+            if incisal is not None:
+                self.site_ids = [incisal[0]]
+                self.site_names = [incisal[1]]
 
         # =====================================================================
         # Site tracking (per site: min/max xyz) - for compute_theoretical_rom
@@ -759,20 +772,11 @@ class TrackingErrorMetric(BaseMetric):
             else:
                 raise ValueError(f"No sites matched filter: {site_filter}")
         else:
-            # Default: try common incisal point variants, fall back to first site
-            # Try both with and without underscore prefix (common naming conventions)
-            default_names = ["incisal_point", "_incisal_point"]
-            found = False
-            for default_name in default_names:
-                self.site_id = mujoco.mj_name2id(
-                    model, mujoco.mjtObj.mjOBJ_SITE, default_name
-                )
-                if self.site_id >= 0:
-                    self.site_name = default_name
-                    found = True
-                    break
-
-            if not found:
+            # Default: incisal point (with or without "_" prefix), else first site
+            incisal = find_incisal_site(model)
+            if incisal is not None:
+                self.site_id, self.site_name = incisal
+            else:
                 if model.nsite > 0:
                     self.site_id = 0
                     self.site_name = (
@@ -986,18 +990,10 @@ class IKAchievableTrackingErrorMetric(BaseMetric):
             else:
                 raise ValueError(f"No sites matched filter: {site_filter}")
         else:
-            default_names = ["incisal_point", "_incisal_point"]
-            found = False
-            for default_name in default_names:
-                self.site_id = mujoco.mj_name2id(
-                    model, mujoco.mjtObj.mjOBJ_SITE, default_name
-                )
-                if self.site_id >= 0:
-                    self.site_name = default_name
-                    found = True
-                    break
-
-            if not found:
+            incisal = find_incisal_site(model)
+            if incisal is not None:
+                self.site_id, self.site_name = incisal
+            else:
                 if model.nsite > 0:
                     self.site_id = 0
                     self.site_name = (
@@ -1082,7 +1078,7 @@ class IKAchievableTrackingErrorMetric(BaseMetric):
             ik_fk_model = self._fk_model
             ik_fk_data = self._fk_data
             # Get site ID in IK/FK model
-            ik_fk_site_id = mujoco.mj_name2id(
+            ik_fk_site_id = find_id(
                 ik_fk_model, mujoco.mjtObj.mjOBJ_SITE, self.site_name
             )
             if ik_fk_site_id < 0:
@@ -1264,9 +1260,7 @@ class IKAchievableTrackingErrorMetric(BaseMetric):
         if self._fk_model is not None and self._fk_data is not None:
             fk_model = self._fk_model
             fk_data = self._fk_data
-            fk_site_id = mujoco.mj_name2id(
-                fk_model, mujoco.mjtObj.mjOBJ_SITE, self.site_name
-            )
+            fk_site_id = find_id(fk_model, mujoco.mjtObj.mjOBJ_SITE, self.site_name)
             if fk_site_id < 0:
                 logger.warning(
                     f"Site '{self.site_name}' not found in FK model. "

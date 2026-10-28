@@ -13,11 +13,13 @@ warning when using ``python -m ...run``).
 from exoforge_evaluation.scripts.biorob_2026.configs import (
     CONFIGS,
     get_config,
+    get_pipeline_config,
     list_configs,
 )
 
 __all__ = [
     "CONFIGS",
     "get_config",
+    "get_pipeline_config",
     "list_configs",
 ]

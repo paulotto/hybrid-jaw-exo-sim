@@ -75,6 +75,7 @@ import mujoco
 import numpy as np
 from numpy.typing import NDArray
 
+from exoforge_control.model_names import find_name
 from exoforge_evaluation.core.base_metric import (
     BaseMetric,
     MetricResult,
@@ -133,6 +134,13 @@ class ActuatorFilter:
         actuator_ids = []
         actuator_names = []
 
+        # Exact names, or their "_"-prefixed / unprefixed variant
+        wanted_names = {
+            resolved
+            for n in self.names
+            if (resolved := find_name(model, mujoco.mjtObj.mjOBJ_ACTUATOR, n))
+        }
+
         for aid in range(model.nu):
             name = (
                 mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_ACTUATOR, aid)
@@ -145,7 +153,7 @@ class ActuatorFilter:
             if self.filter_type == ActuatorFilterType.ALL:
                 matched = True
             elif self.filter_type == ActuatorFilterType.NAMES:
-                if name in self.names:
+                if name in wanted_names:
                     matched = True
             elif self.filter_type == ActuatorFilterType.PREFIX:
                 for prefix in self.prefixes:
